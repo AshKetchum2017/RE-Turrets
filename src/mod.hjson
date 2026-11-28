@@ -4,6 +4,6 @@
     author: "Viel",
     subtitle: "Turrets with custom projectile effects",
     description: "A standalone item turret with standard ammunition, bouncing plastanium, chaining silicon, and fragmenting blast compound.",
-    version: "0.1.0",
+    version: "0.1.1",
     minGameVersion: "154"
 }
