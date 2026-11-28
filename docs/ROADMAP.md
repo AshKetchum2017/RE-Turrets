@@ -44,6 +44,17 @@ Tahap pertama Silicon tersedia di source. Uji runtime Mindustry `160.8` mengonfi
 
 ZIP developer `0.1.2` lulus uji benturan Silicon di Mindustry `160.8`. Pada Mender musuh dengan suplai, 1,8 damage langsung ditambah 21,6 damage overcharge. Pada jaringan musuh tanpa suplai, injeksi menambah 0,5–3 unit pada baterai dan menghormati kapasitas tersisa. Uji turut memeriksa jaringan tanpa baterai, tembakan dari turret tanpa daya, benturan tidak langsung, peluru yang diserap, dan blok kawan.
 
+Uji multiplayer ZIP `0.1.2` menemukan kesehatan blok tersinkron, sementara kedua klien tetap membaca isi baterai nol setelah server mengisinya. Source `0.1.3` mengirim nilai baterai dari server dan menggabungkan hit pada jaringan yang sama dalam satu pembaruan. Uji Mindustry `160.8` dengan dua klien Desktop mengonfirmasi kesehatan dan isi baterai cocok untuk satu hit dan untuk empat hit dalam satu pembaruan pada jaringan 132 baterai. Kedua klien menerima dua paket yang mencakup 128 dan 4 baterai.
+
+Pengukuran headless Mindustry `160.8` pada Ryzen 7 5700G membandingkan implementasi tahap pertama (`26bfa8d`) dengan source `0.1.3`. Setiap skenario memakai 128 sampel per versi setelah pemanasan JVM. Waktu mencakup pembuatan proyektil dan penanganan benturan dalam satu kelompok. Rendering, waktu tick penuh, dan biaya jaringan berada di luar pengukuran ini.
+
+| Skenario | Tahap pertama median / p95 (ms) | Source `0.1.3` median / p95 (ms) |
+| --- | ---: | ---: |
+| 16 benturan overcharge | 0,049 / 0,127 | 0,067 / 0,144 |
+| 256 benturan overcharge | 0,709 / 1,291 | 1,007 / 1,192 |
+| 16 benturan injeksi, 132 baterai | 0,046 / 0,128 | 0,071 / 0,180 |
+| 256 benturan injeksi, 132 baterai | 0,702 / 1,384 | 1,077 / 1,484 |
+
 **Plastanium.** Damage ke blok musuh berkurang 80%. Kombinasi daya dan minyak mempertahankan pantulan yang sudah ada. Dengan minyak saja, proyektil melaju 20% lebih cepat. Dengan daya saja, proyektil pecah menjadi 5–8 fragmen dalam cone ke depan dengan 10–25% damage dasar per fragmen. Tanpa suplai, proyektil tetap memakai perilaku dasarnya. Usulan untuk prototipe adalah mempertahankan jangkauan pada mode minyak saja dan memicu pecahan sekali pada benturan pertama atau saat umur proyektil habis.
 
 **Blast Compound.** Damage proyektil ke blok musuh berkurang 60%. Dengan minyak, jangkauan naik 30% dan ledakan meninggalkan api di titik ledakan serta jalur pecahan selama maksimal tiga detik. Api memberi total DoT sekitar 6–12 damage per detik pada unit dan bangunan. Usulan untuk prototipe adalah menambah jarak target yang bisa ditembak turret sekaligus jarak tempuh proyektil. Uji performa mencakup banyak pecahan yang melewati tile yang sama.

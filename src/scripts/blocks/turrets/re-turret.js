@@ -273,7 +273,7 @@ const behaviourHandlers = {
                 Call.effect(Fx.hitBulletSmall, target.x, target.y, 0, context.item.color);
             } else {
                 // Simpan energi di baterai jaringan target; status suplai diperbarui oleh graf daya.
-                target.power.graph.chargeBatteries(Mathf.random(effect.minCharge, effect.maxCharge));
+                projectileEffects.chargeBatteries(target.power.graph, Mathf.random(effect.minCharge, effect.maxCharge));
             }
         }
     },

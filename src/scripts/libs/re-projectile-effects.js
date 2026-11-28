@@ -1,3 +1,43 @@
+const batteryChargePacket = "re-turrets-battery-charge";
+const pendingPowerGraphs = new ObjectSet();
+
+Events.on(ClientLoadEvent, cons(() => {
+    Vars.netClient.addPacketHandler(batteryChargePacket, cons(payload => {
+        String(payload).split(";").forEach(entry => {
+            const fields = entry.split(":");
+            if (fields.length !== 4) return;
+            const build = Vars.world.build(Number(fields[0]));
+            const status = Number(fields[3]);
+            if (build == null || build.power == null || build.block.id !== Number(fields[1])
+                || build.team.id !== Number(fields[2]) || !isFinite(status) || status < 0 || status > 1) return;
+            build.power.status = status;
+        });
+    }));
+}));
+Events.on(WorldLoadBeginEvent, cons(() => pendingPowerGraphs.clear()));
+Events.on(ResetEvent, cons(() => pendingPowerGraphs.clear()));
+
+Events.run(Trigger.update, run(() => {
+    if (pendingPowerGraphs.isEmpty()) return;
+
+    // Gabungkan beberapa tembakan ke jaringan yang sama dalam satu pembaruan.
+    const batch = [];
+    pendingPowerGraphs.each(cons(graph => graph.batteries.each(cons(battery => {
+        if (!battery.isValid() || !battery.enabled || !battery.power.graph.equals(graph)) return;
+        batch.push(battery.pos() + ":" + battery.block.id + ":" + battery.team.id + ":" + battery.power.status);
+        if (batch.length >= 128) {
+            Call.clientPacketReliable(batteryChargePacket, batch.join(";"));
+            batch.length = 0;
+        }
+    }))));
+    if (batch.length > 0) Call.clientPacketReliable(batteryChargePacket, batch.join(";"));
+    pendingPowerGraphs.clear();
+}));
+
+exports.chargeBatteries = (graph, amount) => {
+    if (graph.chargeBatteries(amount) > 0 && Vars.net.server()) pendingPowerGraphs.add(graph);
+};
+
 function nearestEnemy(team, x, y, range, visited){
     let next = null;
     let best = 9999999;
