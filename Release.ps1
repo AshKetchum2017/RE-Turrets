@@ -107,6 +107,7 @@ function Assert-RemoteSource {
     $remoteFiles = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     foreach ($entry in $tree.tree) {
         if (!$entry.path.StartsWith('src/', [StringComparison]::Ordinal) -or $entry.type -eq 'tree') { continue }
+        if ($entry.path.StartsWith("src/$conceptPrefix", [StringComparison]::OrdinalIgnoreCase)) { continue }
         if ($entry.type -ne 'blob' -or $entry.mode -notin @('100644', '100755')) {
             throw "Tautan atau submodule ditemukan pada commit $Commit [$($entry.path)]."
         }
@@ -192,11 +193,13 @@ Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $sourcePaths = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 $sourceHashes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
 $prefixLength = $src.FullName.Length + 1
+$conceptPrefix = 'sprites/concepts/'
 foreach ($item in Get-ChildItem -LiteralPath $src.FullName -Recurse -Force) {
     if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Tautan lokal ditemukan di src [$($item.FullName)]." }
     if ($item.PSIsContainer) { continue }
 
     $entry = $item.FullName.Substring($prefixLength).Replace('\', '/')
+    if ($entry.StartsWith($conceptPrefix, [StringComparison]::OrdinalIgnoreCase)) { continue }
     $sourcePaths.Add($entry, $item.FullName)
     $sourceHashes.Add($entry, (Get-ReleaseFileHash $item.FullName))
 }
