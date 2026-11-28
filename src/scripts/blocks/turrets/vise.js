@@ -1,0 +1,12 @@
+const ammo = require("re-turrets/libs/re-turret-ammo");
+
+const blockType = extend(ItemTurret, "vise", {});
+const powerConsumer = blockType.consumePower(ammo.powerPerTick);
+powerConsumer.optional = true;
+const oilConsumer = blockType.consumeLiquid(Liquids.oil, ammo.oilPerShot);
+oilConsumer.optional = true;
+oilConsumer.update = false;
+
+ammo.registerAmmo(blockType, "plastanium");
+
+module.exports = blockType;

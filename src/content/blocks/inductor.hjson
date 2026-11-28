@@ -1,0 +1,17 @@
+{
+    name: "RE: Inductor"
+    description: "Alternates silicon shots between two barrels. Power increases fire rate by 40% and lets shots trigger chain lightning and interact with enemy power networks."
+    size: 3
+    health: 900
+    range: 88
+    reload: 30
+    rotateSpeed: 6
+    maxAmmo: 1
+    shootX: 0
+    shootY: 0
+    inaccuracy: 0
+    requirements: []
+    category: turret
+    buildVisibility: shown
+    alwaysUnlocked: true
+}

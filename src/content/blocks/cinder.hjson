@@ -1,0 +1,17 @@
+{
+    name: "RE: Cinder"
+    description: "Fires blast compound shells that break into fragments. Oil extends range and lets the blast and fragments leave ground fire and ignite enemy units on hit."
+    size: 3
+    health: 900
+    range: 96
+    reload: 30
+    rotateSpeed: 6
+    maxAmmo: 1
+    shootY: 10.25
+    hasLiquids: true
+    liquidCapacity: 30
+    requirements: []
+    category: turret
+    buildVisibility: shown
+    alwaysUnlocked: true
+}

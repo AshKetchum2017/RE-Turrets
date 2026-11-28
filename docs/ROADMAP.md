@@ -24,7 +24,7 @@ Gunakan target dan kondisi yang sama saat membandingkan performa atau balancing.
 
 - Build developer memuat Items Turret untuk uji mekanisme proyektil. ZIP developer disimpan lokal di `dist/` dengan nama `RE-Turrets-dev-v<versi>.zip`. Folder `dist/` diabaikan Git, dan `-Publish` menolak paket yang memuat Items Turret.
 - Build publik berisi turret khusus yang sudah lulus balancing serta uji integrasi dan regresi. Ketika turret khusus pertama siap, setiap build menghasilkan ZIP developer dan ZIP publik. ZIP publik menjadi aset GitHub Releases.
-- Saat Items Turret masih menjadi satu-satunya blok, jalankan `RE-Turrets/Release.ps1` tanpa `-Publish` untuk menghasilkan satu ZIP developer.
+- Selama turret khusus masih dalam tahap prototipe, jalankan `RE-Turrets/Release.ps1` tanpa `-Publish` untuk menghasilkan satu ZIP developer yang memuat Items Turret dan prototipe aktif.
 
 ## Uji Blast Compound saat balancing
 
@@ -35,6 +35,26 @@ Gunakan target dan kondisi yang sama saat membandingkan performa atau balancing.
 ## Langkah awal
 
 Sempurnakan Silicon, Plastanium, dan Blast Compound secara berurutan di Items Turret. Setiap amunisi diuji perilaku dan performanya sebelum pindah ke amunisi berikutnya. Hasil kedua uji menjadi dasar desain turret khusus.
+
+### Inductor
+
+Inductor adalah prototipe turret khusus 3×3 yang memakai amunisi Silicon. Inductor dan Items Turret memakai konfigurasi proyektil yang sama untuk homing, Chain Lightning, overcharge, dan injeksi daya. Sprite dalam gim menggunakan [base tanpa konektor oranye](../src/sprites/blocks/inductor-base.png) dan [head dua laras](../src/sprites/blocks/inductor.png).
+
+Inductor memakai `ShootBarrel` untuk satu tembakan per siklus. Tembakan bergantian keluar dari mulut laras kiri dan kanan, sejajar dengan arah head saat ditembakkan. Homing ringan Silicon masih dapat membelokkan proyektil setelah keluar dari laras. Statistik blok masih sementara untuk uji perilaku sebelum balancing.
+
+Pada Mindustry `160.8`, uji headless memverifikasi empat tembakan per arah, menghadap utara tanpa daya dan timur dengan daya. Uji efek Silicon pada Inductor mencakup Chain Lightning, overcharge, dan pengisian baterai musuh. Klien Desktop berhasil merender kedua sprite untuk kedua arah.
+
+### Vise
+
+Vise adalah prototipe turret 3×3 khusus Plastanium dengan [base](../src/sprites/blocks/vise-base.png) dan [head satu laras](../src/sprites/blocks/vise.png). Tembakan memakai logika Plastanium dari Items Turret. Oli saja menambah kecepatan, daya saja mengaktifkan pecahan berbentuk kerucut, dan keduanya mengaktifkan pantulan pada unit musuh.
+
+### Cinder
+
+Cinder adalah prototipe turret 3×3 khusus Blast Compound dengan [base](../src/sprites/blocks/cinder-base.png) dan [head satu laras](../src/sprites/blocks/cinder.png). Tembakan memakai logika Blast Compound dari Items Turret. Oli menambah jangkauan, menyalakan api di area ledakan dan jalur fragmen, serta membakar unit yang terkena tembakan.
+
+Vise dan Cinder menembak dari tengah mulut laras masing-masing. Keduanya memakai kapasitas satu amunisi dan statistik blok sementara untuk pengujian sebelum balancing.
+
+Di Mindustry `160.8`, uji headless memverifikasi empat mode suplai Vise dan dua mode Cinder, termasuk konsumsi oli per tembakan. Uji efek mengonfirmasi pecahan kerucut dan pantulan Vise, serta jangkauan +30%, pecahan, dan damage api Cinder. Api tanah mengenai unit darat, dan unit yang terbakar tetap menerima damage setelah keluar dari area api. Klien Desktop berhasil merender sprite ketiga prototipe.
 
 ### Draf penyempurnaan tiga amunisi
 

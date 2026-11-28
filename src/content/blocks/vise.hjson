@@ -1,0 +1,17 @@
+{
+    name: "RE: Vise"
+    description: "Fires piercing plastanium shots. Oil alone increases shot speed, power alone splits shots into a forward cone, and both allow shots to ricochet between enemy units."
+    size: 3
+    health: 900
+    range: 88
+    reload: 30
+    rotateSpeed: 6
+    maxAmmo: 1
+    shootY: 10.5
+    hasLiquids: true
+    liquidCapacity: 30
+    requirements: []
+    category: turret
+    buildVisibility: shown
+    alwaysUnlocked: true
+}
