@@ -1,11 +1,13 @@
 const projectileEffects = require("re-turrets/libs/re-projectile-effects");
+const blastFire = require("re-turrets/libs/re-blast-fire");
 Log.info("[re-turret] loading script");
 
 const ItemTurretClass = ItemTurret;
 const INFINITE_HEALTH = Number.MAX_VALUE;
 const AMMO_EFFECT_POWER_PER_TICK = 0.5;
-const PLASTANIUM_OIL_PER_SHOT = 1;
+const AMMO_OIL_PER_SHOT = 1;
 const PLASTANIUM_BUILDING_DAMAGE_MULTIPLIER = 0.2;
+const BLAST_BUILDING_DAMAGE_MULTIPLIER = 0.4;
 
 const blockType = extend(ItemTurretClass, "re-turret", {
     update(){
@@ -16,7 +18,7 @@ const blockType = extend(ItemTurretClass, "re-turret", {
 // Rhino mengekspos optional dan update sebagai field boolean pada consumer Java.
 const powerConsumer = blockType.consumePower(AMMO_EFFECT_POWER_PER_TICK);
 powerConsumer.optional = true;
-const oilConsumer = blockType.consumeLiquid(Liquids.oil, PLASTANIUM_OIL_PER_SHOT);
+const oilConsumer = blockType.consumeLiquid(Liquids.oil, AMMO_OIL_PER_SHOT);
 oilConsumer.optional = true;
 oilConsumer.update = false;
 
@@ -106,7 +108,7 @@ const ammoConfigs = {
         supply: {
             power: true,
             liquid: Liquids.oil,
-            liquidAmount: PLASTANIUM_OIL_PER_SHOT,
+            liquidAmount: AMMO_OIL_PER_SHOT,
             oilOnlySpeedMultiplier: 1.2
         }
     },
@@ -117,7 +119,8 @@ const ammoConfigs = {
     blastCompound: {
         bullet: {
             speed: 4.8,
-            damage: 35
+            damage: 35,
+            buildingDamageMultiplier: BLAST_BUILDING_DAMAGE_MULTIPLIER
         },
         behaviours: [{
             type: "scatter",
@@ -131,9 +134,11 @@ const ammoConfigs = {
             maxLifetime: 0.95,
             fragOffset: 7,
             angleJitter: 14,
+            fireTrail: true,
             fragment: {
                 speed: 5.2,
                 damageMultiplier: 0.2,
+                buildingDamageMultiplier: BLAST_BUILDING_DAMAGE_MULTIPLIER,
                 lifetime: 18,
                 width: 4,
                 height: 6,
@@ -143,7 +148,13 @@ const ammoConfigs = {
                 trailLength: 4,
                 trailChance: 0.28
             }
-        }]
+        }],
+        supply: {
+            liquid: Liquids.oil,
+            liquidAmount: AMMO_OIL_PER_SHOT,
+            rangeMultiplier: 1.3,
+            fire: { minDps: 6, maxDps: 12 }
+        }
     },
     beryllium: { behaviours: [] },
     silicon: {
@@ -207,7 +218,7 @@ const drawStyleHandlers = {
 
 function createFragment(item, damage, behaviour){
     const fragment = behaviour.fragment;
-    return extend(BasicBulletType, {
+    const stats = {
         speed: fragment.speed,
         damage: damage * fragment.damageMultiplier,
         buildingDamageMultiplier: fragment.buildingDamageMultiplier == null ? 1 : fragment.buildingDamageMultiplier,
@@ -224,20 +235,32 @@ function createFragment(item, damage, behaviour){
         trailLength: fragment.trailLength,
         trailChance: fragment.trailChance,
         despawnEffect: Fx.none
-    });
+    };
+    if (behaviour.fireTrail) {
+        stats.update = function(b){
+            this.super$update(b);
+            blastFire.trace(b);
+        };
+        stats.hitEntity = function(b, entity, health){
+            this.super$hitEntity(b, entity, health);
+            if (b.data != null && entity instanceof Unit && !b.absorbed) blastFire.burnUnit(entity, b.data.dps);
+        };
+    }
+    return extend(BasicBulletType, stats);
 }
 
 function hasPower(build){
     return build != null && (build.cheating() || (build.power != null && build.power.status >= 0.99));
 }
 
-function consumeShotLiquid(build, supply){
-    if (supply.liquid == null) return false;
-    if (build == null) return false;
-    if (build.cheating()) return true;
-    if (build.liquids == null || build.liquids.get(supply.liquid) < supply.liquidAmount) return false;
+function hasShotLiquid(build, supply){
+    return build != null && supply.liquid != null && (build.cheating()
+        || (build.liquids != null && build.liquids.get(supply.liquid) >= supply.liquidAmount));
+}
 
-    build.liquids.remove(supply.liquid, supply.liquidAmount);
+function consumeShotLiquid(build, supply){
+    if (!hasShotLiquid(build, supply)) return false;
+    if (!build.cheating()) build.liquids.remove(supply.liquid, supply.liquidAmount);
     return true;
 }
 
@@ -251,22 +274,38 @@ function prepareShot(bullet, supply){
         bullet.vel.scl(supply.oilOnlySpeedMultiplier);
         bullet.lifetime /= supply.oilOnlySpeedMultiplier;
     }
+    if (oiled && supply.rangeMultiplier != null) bullet.lifetime *= supply.rangeMultiplier;
+    if (oiled && supply.fire != null && !Vars.net.client()) {
+        bullet.data.reTurret.fireDps = Mathf.random(supply.fire.minDps, supply.fire.maxDps);
+    }
 }
 
 function scatter(context, state, mainTarget){
+    const bullet = context.bullet;
+    if (bullet.absorbed) return;
+
     const behaviour = state.config;
+    const x = context.x == null ? bullet.x : context.x;
+    const y = context.y == null ? bullet.y : context.y;
+    const shot = bullet.data == null ? null : bullet.data.reTurret;
+    const fireDps = shot == null ? null : shot.fireDps;
+    if (fireDps != null) {
+        blastFire.ignite(bullet.team, x, y, fireDps);
+        if (mainTarget instanceof Unit) blastFire.burnUnit(mainTarget, fireDps);
+    }
+
     projectileEffects.scatter({
         fragmentType: state.fragmentType,
-        x: context.x == null ? context.bullet.x : context.x,
-        y: context.y == null ? context.bullet.y : context.y,
-        owner: context.bullet.owner,
-        shooter: context.bullet.shooter,
-        team: context.bullet.team,
+        x: x,
+        y: y,
+        owner: bullet.owner,
+        shooter: bullet.shooter,
+        team: bullet.team,
         baseDamage: context.damage,
         color: context.item.color,
         mainTarget: mainTarget,
         coneAngle: behaviour.coneAngle,
-        direction: context.bullet.rotation(),
+        direction: bullet.rotation(),
         minFrags: behaviour.minFrags,
         maxFrags: behaviour.maxFrags,
         minDamageMultiplier: behaviour.minDamageMultiplier,
@@ -276,7 +315,8 @@ function scatter(context, state, mainTarget){
         minLifetime: behaviour.minLifetime,
         maxLifetime: behaviour.maxLifetime,
         fragOffset: behaviour.fragOffset,
-        angleJitter: behaviour.angleJitter
+        angleJitter: behaviour.angleJitter,
+        fragmentData: fireDps == null ? null : (fx, fy) => blastFire.startTrail(bullet.team, fx, fy, fireDps)
     });
 }
 
@@ -446,6 +486,7 @@ function makeBullet(item, config){
         init(b){
             // Callback ini menerima init konten dan init proyektil dari Java.
             if (b == null) {
+                if (supply != null && supply.rangeMultiplier != null) this.lifetime = blockType.range / speed;
                 this.super$init();
                 return;
             }
@@ -506,6 +547,12 @@ for (let itemName in ammoConfigs){
 
 blockType.buildType = () => {
     return extend(ItemTurretClass.ItemTurretBuild, blockType, {
+        range() {
+            const baseRange = this.super$range();
+            const supply = ammoConfigs.blastCompound.supply;
+            return Items.blastCompound.equals(this.getAmmoContent()) && hasShotLiquid(this, supply)
+                ? baseRange * supply.rangeMultiplier : baseRange;
+        },
         updateTile() {
             this.super$updateTile();
             // Pulihkan kesehatan blok agar tahan rusak seperti blok RE lainnya.

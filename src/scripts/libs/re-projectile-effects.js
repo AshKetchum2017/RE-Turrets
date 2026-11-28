@@ -284,7 +284,7 @@ exports.scatter = config => {
             fragDamage,
             velocityScale,
             lifetimeScale,
-            null,
+            config.fragmentData == null ? null : config.fragmentData(spawnX, spawnY),
             null,
             -1,
             -1
