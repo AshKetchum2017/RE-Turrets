@@ -3,7 +3,7 @@ Log.info("[re-turret] loading script");
 
 const ItemTurretClass = ItemTurret;
 const INFINITE_HEALTH = Number.MAX_VALUE;
-const PLASTANIUM_BOUNCE_POWER_PER_TICK = 0.5;
+const AMMO_EFFECT_POWER_PER_TICK = 0.5;
 const PLASTANIUM_BOUNCE_OIL_PER_SHOT = 1;
 
 const blockType = extend(ItemTurretClass, "re-turret", {
@@ -13,7 +13,7 @@ const blockType = extend(ItemTurretClass, "re-turret", {
 });
 
 // Rhino mengekspos optional dan update sebagai field boolean pada consumer Java.
-const powerConsumer = blockType.consumePower(PLASTANIUM_BOUNCE_POWER_PER_TICK);
+const powerConsumer = blockType.consumePower(AMMO_EFFECT_POWER_PER_TICK);
 powerConsumer.optional = true;
 const oilConsumer = blockType.consumeLiquid(Liquids.oil, PLASTANIUM_BOUNCE_OIL_PER_SHOT);
 oilConsumer.optional = true;
@@ -22,6 +22,7 @@ oilConsumer.update = false;
 const defaultBulletConfig = {
     speed: 4.5,
     damage: 20,
+    buildingDamageMultiplier: 1,
     width: 6,
     height: 9,
     shrinkY: 0.5,
@@ -120,6 +121,7 @@ const ammoConfigs = {
         bullet: {
             speed: 5.2,
             damage: 18,
+            buildingDamageMultiplier: 0.1,
             width: 8,
             height: 11,
             reloadMultiplier: 1.2,
@@ -131,11 +133,15 @@ const ammoConfigs = {
         },
         behaviours: [{
             type: "ricochet",
+            requiresResourceGate: true,
             range: 6 * Vars.tilesize,
             maxBounces: 5,
             chanceDecay: 0.8,
             minDamageMultiplier: 0.5
-        }]
+        }],
+        resourceGate: {
+            power: true
+        }
     },
     tungsten: { behaviours: [] },
     oxide: { behaviours: [] },
@@ -332,6 +338,7 @@ function makeBullet(item, config){
     return extend(BasicBulletType, {
         speed: speed,
         damage: damage,
+        buildingDamageMultiplier: configValue(config, "buildingDamageMultiplier"),
         lifetime: blockType.range / speed,
         width: configValue(config, "width"),
         height: configValue(config, "height"),
