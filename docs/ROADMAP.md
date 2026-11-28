@@ -20,6 +20,19 @@ Alur dimulai dari mekanisme proyektil yang diuji di Items Turret. Mekanisme yang
 
 Gunakan target dan kondisi yang sama saat membandingkan performa atau balancing. Jika efek visual final atau perpindahan ke blok baru mengubah beban, ulangi pengukuran yang terdampak. Jika logika tembak ikut berubah, ulangi uji perilakunya.
 
+## Baseline balancing prototipe
+
+Pengukuran headless Mindustry `160.8` mengambil 18 tembakan per kondisi dengan amunisi terisi ulang setiap siklus. Angka damage per tembakan hanya mencakup hit langsung.
+
+| Turret | Kondisi | Tembakan/detik | Damage unit | Damage bangunan |
+| --- | --- | ---: | ---: | ---: |
+| Inductor | Silicon tanpa daya | 2,39 | 18 | 1,8 |
+| Inductor | Silicon dengan daya | 3,36 | 18 | 1,8 |
+| Vise | Plastanium tanpa suplai atau dengan daya saja | 2,00 | 42 | 8,4 |
+| Cinder | Blast Compound tanpa atau dengan oli | 2,00 | 35 | 14 |
+
+Items Turret mencatat laju Silicon yang sama dengan Inductor. Tembakan Copper tetap sekitar 2,00 per detik dengan dan tanpa daya. Untuk membandingkan efektivitas di arena, ukur terpisah dampak Chain Lightning, overcharge, kerucut dan pantulan Plastanium, serta fragmen dan api Cinder.
+
 ## Cakupan build
 
 - Build developer memuat Items Turret untuk uji mekanisme proyektil. ZIP developer disimpan lokal di `dist/` dengan nama `RE-Turrets-dev-v<versi>.zip`. Folder `dist/` diabaikan Git, dan `-Publish` menolak paket yang memuat Items Turret.
@@ -40,7 +53,7 @@ Sempurnakan Silicon, Plastanium, dan Blast Compound secara berurutan di Items Tu
 
 Inductor adalah prototipe turret khusus 3×3 yang memakai amunisi Silicon. Inductor dan Items Turret memakai konfigurasi proyektil yang sama untuk homing, Chain Lightning, overcharge, dan injeksi daya. Sprite dalam gim menggunakan [base tanpa konektor oranye](../src/sprites/blocks/inductor-base.png) dan [head dua laras](../src/sprites/blocks/inductor.png).
 
-Inductor memakai `ShootBarrel` untuk satu tembakan per siklus. Tembakan bergantian keluar dari mulut laras kiri dan kanan, sejajar dengan arah head saat ditembakkan. Homing ringan Silicon masih dapat membelokkan proyektil setelah keluar dari laras. Statistik blok masih sementara untuk uji perilaku sebelum balancing.
+Inductor memakai `ShootBarrel` untuk satu tembakan per siklus. Tembakan bergantian keluar dari mulut laras kiri dan kanan, sejajar dengan arah head saat ditembakkan. Homing ringan Silicon masih dapat membelokkan proyektil setelah keluar dari laras. Statistik blok masih sementara untuk balancing.
 
 Pada Mindustry `160.8`, uji headless memverifikasi empat tembakan per arah, menghadap utara tanpa daya dan timur dengan daya. Uji efek Silicon pada Inductor mencakup Chain Lightning, overcharge, dan pengisian baterai musuh. Klien Desktop berhasil merender kedua sprite untuk kedua arah.
 
@@ -58,7 +71,7 @@ Di Mindustry `160.8`, uji headless memverifikasi empat mode suplai Vise dan dua 
 
 ### Draf penyempurnaan tiga amunisi
 
-**Silicon.** Chain Lightning hanya aktif jika turret mendapat daya saat menembak. Tembakan langsung ke blok musuh memakai 10% damage normal. Jika turret mendapat daya dan target memiliki konsumsi listrik, target yang saat itu memiliki daya menerima damage overcharge terpisah sebesar 120% damage awal Chain. Target tanpa daya menerima 0,5–3 unit energi secara acak ke baterai yang terhubung, sesuai kapasitas jaringan yang tersisa. Untuk prototipe ini, jaringan tanpa baterai hanya menerima damage langsung.
+**Silicon.** Daya menambah laju tembak Silicon sebesar 40% di Inductor dan Items Turret. Bonus dihitung selama pengisian ulang dengan ambang suplai yang sama seperti Chain Lightning. Chain Lightning aktif jika turret mendapat daya saat menembak. Tembakan langsung ke blok musuh memakai 10% damage normal. Jika turret mendapat daya dan target memiliki konsumsi listrik, target yang saat itu memiliki daya menerima damage overcharge terpisah sebesar 120% damage awal Chain. Target tanpa daya menerima 0,5–3 unit energi secara acak ke baterai yang terhubung, sesuai kapasitas jaringan yang tersisa. Untuk prototipe ini, jaringan tanpa baterai hanya menerima damage langsung.
 
 Tahap pertama Silicon tersedia di source. Uji runtime Mindustry `160.8` mengonfirmasi 18 damage langsung pada unit dan 1,8 damage pada tembok copper, dengan atau tanpa daya. Perubahan daya setelah tembakan dilepas tidak mengubah status Chain. Dalam uji loopback dengan dua klien Desktop, Chain dari turret berdaya mengenai unit tambahan, sementara tembakan dari turret tanpa daya hanya mengenai target utama. Kesehatan akhir cocok pada server dan kedua klien.
 
