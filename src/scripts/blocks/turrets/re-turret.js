@@ -137,7 +137,12 @@ const ammoConfigs = {
             range: 6 * Vars.tilesize,
             maxBounces: 5,
             chanceDecay: 0.8,
-            minDamageMultiplier: 0.5
+            minDamageMultiplier: 0.5,
+            buildingPowerEffect: {
+                minCharge: 0.5,
+                maxCharge: 3,
+                overchargeDamageMultiplier: 1.2
+            }
         }],
         resourceGate: {
             power: true
@@ -256,6 +261,20 @@ const behaviourHandlers = {
                 chanceDecay: behaviour.chanceDecay,
                 minDamageMultiplier: behaviour.minDamageMultiplier
             });
+        },
+        hitTile(context, state){
+            const effect = state.config.buildingPowerEffect;
+            const target = context.entity;
+            if (effect == null || Vars.net.client() || !target.isValid()
+                || target.power == null || target.block.consPower == null) return;
+
+            if (target.power.status > 0) {
+                target.damage(context.bullet, context.bullet.team, context.damage * effect.overchargeDamageMultiplier);
+                Call.effect(Fx.hitBulletSmall, target.x, target.y, 0, context.item.color);
+            } else {
+                // Simpan energi di baterai jaringan target; status suplai diperbarui oleh graf daya.
+                target.power.graph.chargeBatteries(Mathf.random(effect.minCharge, effect.maxCharge));
+            }
         }
     },
     bounce: {

@@ -20,9 +20,11 @@ Alur dimulai dari mekanisme proyektil yang diuji di Items Turret. Mekanisme yang
 
 Gunakan target dan kondisi yang sama saat membandingkan performa atau balancing. Jika efek visual final atau perpindahan ke blok baru mengubah beban, ulangi pengukuran yang terdampak. Jika logika tembak ikut berubah, ulangi uji perilakunya.
 
-## Usulan cakupan build rilis
+## Cakupan build
 
-Build rilis berisi blok turret khusus yang sudah lulus balancing serta uji integrasi dan regresi. Items Turret tetap tersedia di source untuk mencoba mekanisme proyektil. Usulan ini bisa diterapkan ketika blok turret khusus pertama siap masuk rilis. Paket prototipe `0.1.1` saat ini memuat Items Turret sebagai satu-satunya blok.
+- Build developer memuat Items Turret untuk uji mekanisme proyektil. ZIP developer disimpan lokal di `dist/` dengan nama `RE-Turrets-dev-v<versi>.zip`. Folder `dist/` diabaikan Git, dan `-Publish` menolak paket yang memuat Items Turret.
+- Build publik berisi turret khusus yang sudah lulus balancing serta uji integrasi dan regresi. Ketika turret khusus pertama siap, setiap build menghasilkan ZIP developer dan ZIP publik. ZIP publik menjadi aset GitHub Releases.
+- Saat Items Turret masih menjadi satu-satunya blok, jalankan `RE-Turrets/Release.ps1` tanpa `-Publish` untuk menghasilkan satu ZIP developer.
 
 ## Uji Blast Compound saat balancing
 
@@ -36,9 +38,11 @@ Sempurnakan Silicon, Plastanium, dan Blast Compound secara berurutan di Items Tu
 
 ### Draf penyempurnaan tiga amunisi
 
-**Silicon.** Chain Lightning hanya aktif jika turret mendapat daya saat menembak. Tembakan langsung ke blok musuh memakai 10% damage normal. Jika turret mendapat daya dan target mengonsumsi listrik, periksa keadaan daya target sebelum benturan menambahkan efek. Target yang sudah tersuplai menerima damage overcharge terpisah sebesar 120% damage awal Chain. Target yang belum tersuplai mendapat 0,5–3 unit energi secara acak sebagai baseline balancing. Cara injeksi untuk target tanpa penyimpanan daya masih perlu diputuskan. Mulai dari pengurangan damage blok dan syarat Chain, lalu uji pengisian dan overcharge sebagai langkah terpisah.
+**Silicon.** Chain Lightning hanya aktif jika turret mendapat daya saat menembak. Tembakan langsung ke blok musuh memakai 10% damage normal. Jika turret mendapat daya dan target memiliki konsumsi listrik, target yang saat itu memiliki daya menerima damage overcharge terpisah sebesar 120% damage awal Chain. Target tanpa daya menerima 0,5–3 unit energi secara acak ke baterai yang terhubung, sesuai kapasitas jaringan yang tersisa. Untuk prototipe ini, jaringan tanpa baterai hanya menerima damage langsung.
 
 Tahap pertama Silicon tersedia di source. Uji runtime Mindustry `160.8` mengonfirmasi 18 damage langsung pada unit dan 1,8 damage pada tembok copper, dengan atau tanpa daya. Perubahan daya setelah tembakan dilepas tidak mengubah status Chain. Dalam uji loopback dengan dua klien Desktop, Chain dari turret berdaya mengenai unit tambahan, sementara tembakan dari turret tanpa daya hanya mengenai target utama. Kesehatan akhir cocok pada server dan kedua klien.
+
+ZIP developer `0.1.2` lulus uji benturan Silicon di Mindustry `160.8`. Pada Mender musuh dengan suplai, 1,8 damage langsung ditambah 21,6 damage overcharge. Pada jaringan musuh tanpa suplai, injeksi menambah 0,5–3 unit pada baterai dan menghormati kapasitas tersisa. Uji turut memeriksa jaringan tanpa baterai, tembakan dari turret tanpa daya, benturan tidak langsung, peluru yang diserap, dan blok kawan.
 
 **Plastanium.** Damage ke blok musuh berkurang 80%. Kombinasi daya dan minyak mempertahankan pantulan yang sudah ada. Dengan minyak saja, proyektil melaju 20% lebih cepat. Dengan daya saja, proyektil pecah menjadi 5–8 fragmen dalam cone ke depan dengan 10–25% damage dasar per fragmen. Tanpa suplai, proyektil tetap memakai perilaku dasarnya. Usulan untuk prototipe adalah mempertahankan jangkauan pada mode minyak saja dan memicu pecahan sekali pada benturan pertama atau saat umur proyektil habis.
 

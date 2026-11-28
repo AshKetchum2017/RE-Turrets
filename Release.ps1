@@ -1,11 +1,11 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-Membuat ZIP impor untuk versi di src/mod.hjson dan dapat memublikasikannya ke GitHub Releases.
+Membuat ZIP impor untuk versi di src/mod.hjson. Paket developer yang memuat Items Turret disimpan lokal.
 .EXAMPLE
 .\Release.ps1
 .EXAMPLE
-.\Release.ps1 -Publish
+.\Release.ps1 -WhatIf
 #>
 [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Build')]
 param(
@@ -153,6 +153,11 @@ $src = Get-Item -LiteralPath (Join-Path $root.FullName 'src')
 if (!$src.PSIsContainer -or ($src.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
     throw 'Direktori src harus berada di dalam root mod.'
 }
+$containsItemsTurret = (Test-Path -LiteralPath (Join-Path $src.FullName 'content/blocks/re-turret.hjson') -PathType Leaf) -or
+    (Test-Path -LiteralPath (Join-Path $src.FullName 'scripts/blocks/turrets/re-turret.js') -PathType Leaf)
+if ($Publish -and $containsItemsTurret) {
+    throw 'Paket developer memuat Items Turret dan hanya disimpan lokal. Publikasi menunggu paket publik tanpa blok uji ini.'
+}
 $manifestPath = Join-Path $src.FullName 'mod.hjson'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8
 $modId = Read-ManifestValue $manifest 'name'
@@ -167,6 +172,7 @@ if ($PSBoundParameters.ContainsKey('Version') -and $Version -cne $sourceVersion)
 $tag = "v$sourceVersion"
 $artifactBase = ($root.Name -replace '[^A-Za-z0-9-]+', '-').Trim('-')
 if (!$artifactBase) { $artifactBase = $modId }
+if ($containsItemsTurret) { $artifactBase += '-dev' }
 $dist = Join-Path $root.FullName 'dist'
 $zipPath = Join-Path $dist "$artifactBase-$tag.zip"
 if (Test-Path -LiteralPath $dist) {
