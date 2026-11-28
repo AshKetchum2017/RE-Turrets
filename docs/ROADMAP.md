@@ -55,7 +55,13 @@ Pengukuran headless Mindustry `160.8` pada Ryzen 7 5700G membandingkan implement
 | 16 benturan injeksi, 132 baterai | 0,046 / 0,128 | 0,071 / 0,180 |
 | 256 benturan injeksi, 132 baterai | 0,702 / 1,384 | 1,077 / 1,484 |
 
-**Plastanium.** Damage ke blok musuh berkurang 80%. Kombinasi daya dan minyak mempertahankan pantulan yang sudah ada. Dengan minyak saja, proyektil melaju 20% lebih cepat. Dengan daya saja, proyektil pecah menjadi 5–8 fragmen dalam cone ke depan dengan 10–25% damage dasar per fragmen. Tanpa suplai, proyektil tetap memakai perilaku dasarnya. Usulan untuk prototipe adalah mempertahankan jangkauan pada mode minyak saja dan memicu pecahan sekali pada benturan pertama atau saat umur proyektil habis.
+**Plastanium.** Source `0.1.4` mengurangi damage peluru utama dan fragmennya ke blok musuh sebesar 80%. Kombinasi daya dan minyak mempertahankan hingga dua pantulan. Dengan minyak saja, proyektil melaju 20% lebih cepat pada jangkauan yang sama. Dengan daya saja, proyektil pecah sekali dalam cone 60° ke depan pada benturan pertama atau saat umur proyektil habis. Cone menghasilkan 5–8 fragmen dengan 10–25% damage dasar per fragmen. Tanpa suplai, proyektil memakai perilaku dasarnya. Mode dipilih saat menembak dan mode yang memakai minyak mengonsumsi satu unit minyak per tembakan.
+
+Uji native Mindustry `160.8` memeriksa keempat kombinasi suplai, 8,4 damage langsung pada tembok copper, penghentian peluru utama pada benturan, arah dan damage fragmen, serta penyerapan proyektil. Uji regresi mencakup pantulan Plastanium, Silicon, dan pecahan Blast Compound yang sudah ada.
+
+Uji loopback dengan dua klien Desktop mengonfirmasi mode, kecepatan proyektil, konsumsi amunisi, dua pantulan, dan kesehatan akhir target cocok pada ketiga proses. Pada mode cone, server dan satu klien melihat maksimum delapan fragmen aktif bersamaan, sementara klien lain melihat enam. Catat jumlah fragmen yang dibuat dan hit per target pada uji balancing berikutnya.
+
+Benchmark headless pada Ryzen 7 5700G memakai 96 sampel per skenario setelah pemanasan. Pada 128 tembakan tanpa efek tambahan, waktu pembuatan dan kedaluwarsa proyektil mencapai median 0,527 ms dan p95 0,964 ms. Pada 128 tembakan mode cone, median 1,894 ms dan p95 2,835 ms dengan 790–865 fragmen aktif bersamaan. Pengukuran mencakup pembuatan proyektil dan pecahan saat kedaluwarsa. Biaya tabrakan fragmen, rendering, dan tick penuh berada di luar pengukuran ini.
 
 **Blast Compound.** Damage proyektil ke blok musuh berkurang 60%. Dengan minyak, jangkauan naik 30% dan ledakan meninggalkan api di titik ledakan serta jalur pecahan selama maksimal tiga detik. Api memberi total DoT sekitar 6–12 damage per detik pada unit dan bangunan. Usulan untuk prototipe adalah menambah jarak target yang bisa ditembak turret sekaligus jarak tempuh proyektil. Uji performa mencakup banyak pecahan yang melewati tile yang sama.
 

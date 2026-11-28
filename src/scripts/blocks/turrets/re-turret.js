@@ -4,7 +4,8 @@ Log.info("[re-turret] loading script");
 const ItemTurretClass = ItemTurret;
 const INFINITE_HEALTH = Number.MAX_VALUE;
 const AMMO_EFFECT_POWER_PER_TICK = 0.5;
-const PLASTANIUM_BOUNCE_OIL_PER_SHOT = 1;
+const PLASTANIUM_OIL_PER_SHOT = 1;
+const PLASTANIUM_BUILDING_DAMAGE_MULTIPLIER = 0.2;
 
 const blockType = extend(ItemTurretClass, "re-turret", {
     update(){
@@ -15,7 +16,7 @@ const blockType = extend(ItemTurretClass, "re-turret", {
 // Rhino mengekspos optional dan update sebagai field boolean pada consumer Java.
 const powerConsumer = blockType.consumePower(AMMO_EFFECT_POWER_PER_TICK);
 powerConsumer.optional = true;
-const oilConsumer = blockType.consumeLiquid(Liquids.oil, PLASTANIUM_BOUNCE_OIL_PER_SHOT);
+const oilConsumer = blockType.consumeLiquid(Liquids.oil, PLASTANIUM_OIL_PER_SHOT);
 oilConsumer.optional = true;
 oilConsumer.update = false;
 
@@ -55,6 +56,7 @@ const ammoConfigs = {
         bullet: {
             speed: 5.2,
             damage: 42,
+            buildingDamageMultiplier: PLASTANIUM_BUILDING_DAMAGE_MULTIPLIER,
             width: 8,
             height: 11,
             shrinkY: 0,
@@ -67,18 +69,45 @@ const ammoConfigs = {
         },
         behaviours: [{
             type: "bounce",
-            requiresResourceGate: true,
+            requiresSupply: "power-and-oil",
             range: 6 * Vars.tilesize,
             maxBounces: 2,
             chanceDecay: 1,
             returnChance: 0.3,
             returnChanceWhenNoNext: 0.7,
             minDamageMultiplier: 0.5
+        }, {
+            type: "cone",
+            requiresSupply: "power",
+            coneAngle: 60,
+            minFrags: 5,
+            maxFrags: 8,
+            minDamageMultiplier: 0.1,
+            maxDamageMultiplier: 0.25,
+            minVelocity: 1,
+            maxVelocity: 1,
+            minLifetime: 1,
+            maxLifetime: 1,
+            angleJitter: 0,
+            fragment: {
+                speed: 4.4,
+                damageMultiplier: 0.1,
+                buildingDamageMultiplier: PLASTANIUM_BUILDING_DAMAGE_MULTIPLIER,
+                lifetime: 12,
+                width: 4,
+                height: 6,
+                hitSize: 4,
+                shrinkY: 0.35,
+                trailWidth: 0.9,
+                trailLength: 4,
+                trailChance: 0.28
+            }
         }],
-        resourceGate: {
+        supply: {
             power: true,
             liquid: Liquids.oil,
-            liquidAmount: PLASTANIUM_BOUNCE_OIL_PER_SHOT
+            liquidAmount: PLASTANIUM_OIL_PER_SHOT,
+            oilOnlySpeedMultiplier: 1.2
         }
     },
     phaseFabric: { behaviours: [] },
@@ -133,7 +162,7 @@ const ammoConfigs = {
         },
         behaviours: [{
             type: "ricochet",
-            requiresResourceGate: true,
+            requiresSupply: "power",
             range: 6 * Vars.tilesize,
             maxBounces: 5,
             chanceDecay: 0.8,
@@ -144,7 +173,7 @@ const ammoConfigs = {
                 overchargeDamageMultiplier: 1.2
             }
         }],
-        resourceGate: {
+        supply: {
             power: true
         }
     },
@@ -176,11 +205,12 @@ const drawStyleHandlers = {
     }
 };
 
-function createScatterFragment(item, damage, behaviour){
+function createFragment(item, damage, behaviour){
     const fragment = behaviour.fragment;
     return extend(BasicBulletType, {
         speed: fragment.speed,
         damage: damage * fragment.damageMultiplier,
+        buildingDamageMultiplier: fragment.buildingDamageMultiplier == null ? 1 : fragment.buildingDamageMultiplier,
         lifetime: fragment.lifetime,
         width: fragment.width,
         height: fragment.height,
@@ -201,24 +231,26 @@ function hasPower(build){
     return build != null && (build.cheating() || (build.power != null && build.power.status >= 0.99));
 }
 
-function consumeLiquidForGate(build, gate){
-    if (gate.liquid == null || gate.liquidAmount == null || gate.liquidAmount <= 0) return true;
+function consumeShotLiquid(build, supply){
+    if (supply.liquid == null) return false;
     if (build == null) return false;
     if (build.cheating()) return true;
-    if (build.liquids == null || build.liquids.get(gate.liquid) < gate.liquidAmount) return false;
+    if (build.liquids == null || build.liquids.get(supply.liquid) < supply.liquidAmount) return false;
 
-    build.liquids.remove(gate.liquid, gate.liquidAmount);
+    build.liquids.remove(supply.liquid, supply.liquidAmount);
     return true;
 }
 
-function activateResourceGate(build, gate){
-    if (gate == null) return true;
-    if (gate.power && !hasPower(build)) return false;
-    return consumeLiquidForGate(build, gate);
-}
+function prepareShot(bullet, supply){
+    const powered = supply.power && hasPower(bullet.owner);
+    const oiled = consumeShotLiquid(bullet.owner, supply);
+    const mode = powered ? (oiled ? "power-and-oil" : "power") : (oiled ? "oil" : "none");
+    bullet.data = { reTurret: { mode: mode, fragmented: false } };
 
-function isResourceGateActive(b){
-    return b.data != null && b.data.reTurret != null && b.data.reTurret.resourceGateActive;
+    if (mode === "oil" && supply.oilOnlySpeedMultiplier != null) {
+        bullet.vel.scl(supply.oilOnlySpeedMultiplier);
+        bullet.lifetime /= supply.oilOnlySpeedMultiplier;
+    }
 }
 
 function scatter(context, state, mainTarget){
@@ -233,6 +265,8 @@ function scatter(context, state, mainTarget){
         baseDamage: context.damage,
         color: context.item.color,
         mainTarget: mainTarget,
+        coneAngle: behaviour.coneAngle,
+        direction: context.bullet.rotation(),
         minFrags: behaviour.minFrags,
         maxFrags: behaviour.maxFrags,
         minDamageMultiplier: behaviour.minDamageMultiplier,
@@ -244,6 +278,20 @@ function scatter(context, state, mainTarget){
         fragOffset: behaviour.fragOffset,
         angleJitter: behaviour.angleJitter
     });
+}
+
+function splitCone(context, state, target, onImpact){
+    const bullet = context.bullet;
+    const shot = bullet.data.reTurret;
+    if (bullet.absorbed || shot.fragmented) return;
+
+    // Peluru yang pecah berhenti di benturan pertama, termasuk saat peluru dapat menembus unit.
+    shot.fragmented = true;
+    scatter(context, state, target);
+    if (onImpact) {
+        bullet.hit = true;
+        bullet.remove();
+    }
 }
 
 const behaviourHandlers = {
@@ -300,7 +348,7 @@ const behaviourHandlers = {
     },
     scatter: {
         create(item, damage, behaviour){
-            return { fragmentType: createScatterFragment(item, damage, behaviour) };
+            return { fragmentType: createFragment(item, damage, behaviour) };
         },
         despawned(context, state){
             if (!context.bullet.absorbed) scatter(context, state, null);
@@ -311,6 +359,20 @@ const behaviourHandlers = {
         hitTile(context, state){
             scatter(context, state, context.entity);
         }
+    },
+    cone: {
+        create(item, damage, behaviour){
+            return { fragmentType: createFragment(item, damage, behaviour) };
+        },
+        despawned(context, state){
+            splitCone(context, state, null, false);
+        },
+        hitEntity(context, state){
+            if (context.entity instanceof Unit) splitCone(context, state, context.entity, true);
+        },
+        hitTile(context, state){
+            splitCone(context, state, context.entity, true);
+        }
     }
 };
 
@@ -319,13 +381,13 @@ function prepareBehaviours(config, item, damage){
     const states = [];
 
     for (let i = 0; i < behaviours.length; i++){
-        const behaviour = behaviours[i];
-        const handler = behaviourHandlers[behaviour.type];
+        let behaviour = behaviours[i];
+        let handler = behaviourHandlers[behaviour.type];
         if (handler == null) {
             throw new Error("[re-turret] unknown projectile behaviour: " + behaviour.type);
         }
 
-        const state = handler.create == null ? {} : handler.create(item, damage, behaviour);
+        let state = handler.create == null ? {} : handler.create(item, damage, behaviour);
         state.config = behaviour;
         state.handler = handler;
         states.push(state);
@@ -336,8 +398,12 @@ function prepareBehaviours(config, item, damage){
 
 function runBehaviours(states, eventName, context){
     for (let i = 0; i < states.length; i++){
-        if (states[i].config.requiresResourceGate && !isResourceGateActive(context.bullet)) continue;
-        const callback = states[i].handler[eventName];
+        let required = states[i].config.requiresSupply;
+        if (required != null) {
+            let shot = context.bullet.data == null ? null : context.bullet.data.reTurret;
+            if (shot == null || shot.mode !== required) continue;
+        }
+        let callback = states[i].handler[eventName];
         if (callback != null) callback(context, states[i]);
     }
 }
@@ -352,7 +418,7 @@ function makeBullet(item, config){
     }
 
     const behaviourStates = prepareBehaviours(config, item, damage);
-    const resourceGate = config.resourceGate;
+    const supply = config.supply;
 
     return extend(BasicBulletType, {
         speed: speed,
@@ -384,9 +450,7 @@ function makeBullet(item, config){
                 return;
             }
             this.super$init(b);
-            if (resourceGate != null) {
-                b.data = { reTurret: { resourceGateActive: activateResourceGate(b.owner, resourceGate) } };
-            }
+            if (supply != null) prepareShot(b, supply);
         },
 
         draw(b) {

@@ -255,7 +255,9 @@ exports.scatter = config => {
     let fragCount = minFrags + Mathf.rand.nextInt(maxFrags - minFrags + 1);
     if (fragCount <= 0) return;
 
-    let startAngle = Mathf.random(360);
+    let coneAngle = config.coneAngle;
+    let startAngle = coneAngle == null ? Mathf.random(360) : config.direction - coneAngle / 2;
+    let stepAngle = coneAngle == null ? 360 / fragCount : coneAngle / Math.max(fragCount - 1, 1);
     let spawnOffset = fragOffset;
     if (mainTarget != null && mainTarget.hitSize != null) {
         let hitSize = typeof mainTarget.hitSize === "function" ? mainTarget.hitSize() : mainTarget.hitSize;
@@ -263,7 +265,7 @@ exports.scatter = config => {
     }
     
     for (let i = 0; i < fragCount; i++) {
-        let angle = startAngle + i * 360 / fragCount + Mathf.range(angleJitter);
+        let angle = startAngle + i * stepAngle + Mathf.range(angleJitter);
         let spawnX = x + Angles.trnsx(angle, spawnOffset);
         let spawnY = y + Angles.trnsy(angle, spawnOffset);
         
