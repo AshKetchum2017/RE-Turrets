@@ -1,11 +1,11 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-Membuat ZIP impor untuk versi di src/mod.hjson atau mengunggahnya ke GitHub Releases.
+Membuat ZIP impor untuk versi di src/mod.hjson dan dapat memublikasikannya ke GitHub Releases.
 .EXAMPLE
 .\Release.ps1
 .EXAMPLE
-.\Release.ps1 -Publish -Repository owner/re-turrets -WhatIf
+.\Release.ps1 -Publish
 #>
 [CmdletBinding(SupportsShouldProcess, DefaultParameterSetName = 'Build')]
 param(
@@ -16,7 +16,7 @@ param(
 
     [Parameter(ParameterSetName = 'Publish')]
     [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')]
-    [string]$Repository,
+    [string]$Repository = 'AshKetchum2017/RE-Turrets',
 
     [Parameter(ParameterSetName = 'Publish')]
     [switch]$Draft
@@ -24,10 +24,6 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-
-if ($Publish -and [string]::IsNullOrWhiteSpace($Repository)) {
-    throw 'Sertakan -Repository owner/repo saat repositori RE: Turrets sudah tersedia.'
-}
 
 function Read-ManifestValue {
     param([string]$Manifest, [string]$Key)
@@ -76,18 +72,80 @@ function Assert-ReleaseZip {
     }
 }
 
-function Invoke-ReleaseGh {
-    param([string]$Executable, [string[]]$Arguments, [string]$Action)
+function Invoke-ReleaseCommand {
+    param([string]$Executable, [string[]]$Arguments, [string]$Action, [string[]]$InputLines)
 
     # PowerShell 5.1 dapat memperlakukan stderr program native sebagai error PowerShell.
     $ErrorActionPreference = 'Continue'
-    $output = @(& $Executable @Arguments 2>&1 | ForEach-Object { $_.ToString() })
+    if ($PSBoundParameters.ContainsKey('InputLines')) {
+        $OutputEncoding = [Text.UTF8Encoding]::new($false)
+        $output = @($InputLines | & $Executable @Arguments 2>&1 | ForEach-Object { $_.ToString() })
+    } else {
+        $output = @(& $Executable @Arguments 2>&1 | ForEach-Object { $_.ToString() })
+    }
     $exitCode = $LASTEXITCODE
     if ($exitCode -ne 0) {
         $details = $output -join [Environment]::NewLine
         throw "$Action gagal (kode $exitCode).`n$details"
     }
     $output
+}
+
+function Invoke-ReleaseApi {
+    param([string]$Path, [string[]]$Options = @(), [string]$Action)
+
+    Invoke-ReleaseCommand $gh.Source (@('api', '--hostname', 'github.com', "repos/$repository/$Path") + $Options) $Action
+}
+
+function Assert-RemoteSource {
+    param([string]$Commit)
+
+    $treeJson = Invoke-ReleaseApi "git/trees/${Commit}?recursive=1" -Action "Pembacaan file commit $Commit"
+    $tree = ConvertFrom-Json -InputObject ($treeJson -join [Environment]::NewLine)
+    if ($tree.truncated) { throw "Daftar file commit $Commit terpotong di GitHub." }
+
+    $remoteFiles = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    foreach ($entry in $tree.tree) {
+        if (!$entry.path.StartsWith('src/', [StringComparison]::Ordinal) -or $entry.type -eq 'tree') { continue }
+        if ($entry.type -ne 'blob' -or $entry.mode -notin @('100644', '100755')) {
+            throw "Tautan atau submodule ditemukan pada commit $Commit [$($entry.path)]."
+        }
+        $remoteFiles.Add($entry.path, $entry.sha)
+    }
+
+    # Gunakan filter Git untuk membandingkan isi source, termasuk normalisasi CRLF dan LF.
+    $paths = @($sourcePaths.Keys | Sort-Object | ForEach-Object { "src/$_" })
+    $hashes = @(Invoke-ReleaseCommand $git.Source @('-C', $root.FullName, 'hash-object', '--stdin-paths') `
+        'Pemeriksaan hash source dengan Git' -InputLines $paths)
+    if ($hashes.Count -ne $paths.Count) { throw 'Jumlah hash source dari Git tidak sesuai.' }
+
+    for ($index = 0; $index -lt $paths.Count; $index++) {
+        $path = $paths[$index]
+        if (!$remoteFiles.ContainsKey($path) -or $remoteFiles[$path] -cne $hashes[$index]) {
+            throw "File $path berbeda dari commit $Commit di $repository. Push perubahan src ke cabang utama atau gunakan versi yang sesuai."
+        }
+    }
+    if ($remoteFiles.Count -ne $paths.Count) { throw "Daftar file src berbeda dari commit $Commit di $repository." }
+}
+
+function Get-GitHubRelease {
+    $items = @(Invoke-ReleaseApi 'releases' -Options @('--paginate', '--jq', '.[]') -Action "Pencarian rilis $tag" |
+        ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.tag_name -ceq $tag })
+    if ($items.Count -gt 1) { throw "Lebih dari satu rilis memakai tag $tag di $repository." }
+    if ($items.Count -eq 1) { return $items[0] }
+}
+
+function Assert-GitHubAsset {
+    param($Release)
+
+    $assets = @($Release.assets | Where-Object { $_.name -ceq $zipFile.Name })
+    if ($assets.Count -ne 1 -or $assets[0].state -ne 'uploaded' -or $assets[0].size -ne $zipFile.Length) {
+        throw "Aset $($zipFile.Name) belum terverifikasi pada rilis $tag. Periksa aset di GitHub."
+    }
+    $digest = $assets[0].PSObject.Properties['digest']
+    if ($null -eq $digest -or $digest.Value -ine "sha256:$zipHash") {
+        throw "SHA-256 aset $($zipFile.Name) di GitHub tidak cocok atau belum tersedia. Periksa aset sebelum mengulangi."
+    }
 }
 
 $root = Get-Item -LiteralPath $PSScriptRoot
@@ -137,6 +195,24 @@ foreach ($item in Get-ChildItem -LiteralPath $src.FullName -Recurse -Force) {
     $sourceHashes.Add($entry, (Get-ReleaseFileHash $item.FullName))
 }
 
+if ($Publish) {
+    $gh = Get-Command gh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($null -eq $gh -or $null -eq $git) { throw 'Git dan GitHub CLI (gh) diperlukan untuk publikasi.' }
+
+    $gitRoot = Invoke-ReleaseCommand $git.Source @('-C', $root.FullName, 'rev-parse', '--show-toplevel') 'Pemeriksaan root Git'
+    if ([IO.Path]::GetFullPath($gitRoot) -ine $root.FullName) { throw 'Jalankan publikasi dari checkout Git mod ini.' }
+
+    $remoteRef = "refs/tags/$tag"
+    $matchingRefs = @(Invoke-ReleaseApi "git/matching-refs/tags/$tag" -Options @('--jq', '.[].ref') -Action "Pemeriksaan tag $tag")
+    $hasTag = $matchingRefs -ccontains $remoteRef
+    $commitRef = if ($hasTag) { $remoteRef } else { 'HEAD' }
+    $commit = Invoke-ReleaseApi "commits/$commitRef" -Options @('--jq', '.sha') -Action 'Pembacaan commit rilis'
+    if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw "SHA commit rilis tidak valid di $repository." }
+    Assert-RemoteSource $commit
+    Write-Host "Commit GitHub $commit"
+}
+
 Write-Host "Mod $modId | Versi $sourceVersion | Tag $tag"
 if (Test-Path -LiteralPath $zipPath) {
     try {
@@ -144,8 +220,6 @@ if (Test-Path -LiteralPath $zipPath) {
     } catch {
         throw "ZIP versi $sourceVersion sudah ada dan berbeda dari src. Gunakan versi baru untuk isi yang berbeda. $($_.Exception.Message)"
     }
-} elseif ($Publish) {
-    throw "ZIP rilis belum dibuat [$zipPath]. Jalankan Release.ps1 tanpa -Publish terlebih dahulu."
 } else {
     if (!$PSCmdlet.ShouldProcess($zipPath, 'Buat ZIP rilis')) { return }
     [void][IO.Directory]::CreateDirectory($dist)
@@ -172,22 +246,36 @@ Write-Host "ZIP $zipPath"
 $zipHash = Get-ReleaseFileHash $zipPath
 Write-Host "SHA-256 $zipHash"
 $zipFile = Get-Item -LiteralPath $zipPath
-if (!$Publish -or !$PSCmdlet.ShouldProcess("$Repository/$tag", "Unggah $($zipFile.Name) sebagai aset rilis")) { return }
+if (!$Publish -or !$PSCmdlet.ShouldProcess("$repository/$tag", "Buat tag jika diperlukan, unggah $($zipFile.Name), dan siapkan rilis")) { return }
 
-$gh = Get-Command gh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($null -eq $gh) { throw 'GitHub CLI (gh) diperlukan untuk publikasi.' }
-$notes = "Import the $($zipFile.Name) asset into Mindustry."
-$command = @('release', 'create', $tag, $zipPath, '--repo', $Repository, '--verify-tag', '--notes', $notes, '--title', "$artifactBase $tag")
-if ($Draft) { $command += '--draft' }
-if ($sourceVersion.Contains('-')) { $command += '--prerelease' }
-Invoke-ReleaseGh $gh.Source $command "Pembuatan rilis $tag di $Repository"
-
-$releaseJson = Invoke-ReleaseGh $gh.Source @('release', 'view', $tag, '--repo', $Repository, '--json', 'assets,url') "Pemeriksaan aset rilis $tag"
-$release = ConvertFrom-Json -InputObject ($releaseJson -join [Environment]::NewLine)
-$assets = @($release.assets | Where-Object { $_.name -ceq $zipFile.Name -and $_.size -eq $zipFile.Length })
-if ($assets.Count -ne 1) { throw "Aset $($zipFile.Name) dengan ukuran ZIP lokal belum terverifikasi pada rilis $tag." }
-$reportedDigest = $assets[0].PSObject.Properties['digest']
-if ($null -ne $reportedDigest -and $reportedDigest.Value -and $reportedDigest.Value -ine "sha256:$zipHash") {
-    throw "SHA-256 aset $($zipFile.Name) di GitHub berbeda dari ZIP lokal."
+if (!$hasTag) {
+    $null = Invoke-ReleaseApi 'git/refs' -Options @('--method', 'POST', '-f', "ref=$remoteRef", '-f', "sha=$commit") `
+        -Action "Pembuatan tag $tag di $repository"
 }
-Write-Host "Aset build terverifikasi di $($release.url)"
+
+$release = Get-GitHubRelease
+if ($null -eq $release) {
+    $notes = "Import the $($zipFile.Name) asset into Mindustry."
+    $command = @('release', 'create', $tag, '--repo', $repository, '--verify-tag', '--draft', '--notes', $notes, '--title', "$artifactBase $tag")
+    if ($sourceVersion.Contains('-')) { $command += '--prerelease' }
+    $null = Invoke-ReleaseCommand $gh.Source $command "Pembuatan draft rilis $tag"
+    $release = Get-GitHubRelease
+    if ($null -eq $release) { throw "Draft rilis $tag belum ditemukan. Ulangi perintah untuk memeriksa statusnya." }
+}
+
+$tagCommit = Invoke-ReleaseApi "commits/$remoteRef" -Options @('--jq', '.sha') -Action "Verifikasi commit tag $tag"
+if ($tagCommit -cne $commit) { throw "Tag $tag sekarang menunjuk ke commit lain di $repository." }
+
+if (@($release.assets | Where-Object { $_.name -ceq $zipFile.Name }).Count -eq 0) {
+    Invoke-ReleaseCommand $gh.Source @('release', 'upload', $tag, $zipPath, '--repo', $repository) "Unggah aset rilis $tag"
+    $release = Get-GitHubRelease
+    if ($null -eq $release) { throw "Rilis $tag belum ditemukan setelah pengunggahan." }
+}
+Assert-GitHubAsset $release
+
+if (!$Draft -and $release.draft) {
+    Invoke-ReleaseCommand $gh.Source @('release', 'edit', $tag, '--draft=false', '--repo', $repository) "Publikasi rilis $tag"
+    $release = Get-GitHubRelease
+    if ($null -eq $release -or $release.draft) { throw "Publikasi rilis $tag belum terverifikasi." }
+}
+Write-Host "Aset build terverifikasi di $($release.html_url)"
