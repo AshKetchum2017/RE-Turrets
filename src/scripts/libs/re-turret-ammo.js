@@ -519,9 +519,12 @@ function makeBullet(blockType, item, config){
     });
 }
 
-function registerAmmo(blockType, itemName){
+function registerAmmo(blockType, itemName, shotsPerItem){
     const item = Items[itemName];
-    if (item != null) blockType.ammoTypes.put(item, makeBullet(blockType, item, ammoConfigs[itemName]));
+    if (item == null) return;
+    const bullet = makeBullet(blockType, item, ammoConfigs[itemName]);
+    if (shotsPerItem != null) bullet.ammoMultiplier = shotsPerItem;
+    blockType.ammoTypes.put(item, bullet);
 }
 
 function registerAllAmmo(blockType){

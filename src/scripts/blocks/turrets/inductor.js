@@ -12,7 +12,7 @@ blockType.shoot = shoot;
 
 const powerConsumer = blockType.consumePower(ammo.powerPerTick);
 powerConsumer.optional = true;
-ammo.registerAmmo(blockType, "silicon");
+ammo.registerAmmo(blockType, "silicon", 2);
 
 blockType.buildType = () => extend(ItemTurret.ItemTurretBuild, blockType, {
     ammoReloadMultiplier() {

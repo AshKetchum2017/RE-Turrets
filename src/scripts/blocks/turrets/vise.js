@@ -7,6 +7,6 @@ const oilConsumer = blockType.consumeLiquid(Liquids.oil, ammo.oilPerShot);
 oilConsumer.optional = true;
 oilConsumer.update = false;
 
-ammo.registerAmmo(blockType, "plastanium");
+ammo.registerAmmo(blockType, "plastanium", 3);
 
 module.exports = blockType;

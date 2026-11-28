@@ -6,11 +6,11 @@
     range: 96
     reload: 30
     rotateSpeed: 6
-    maxAmmo: 1
+    maxAmmo: 3
     shootY: 10.25
     hasLiquids: true
     liquidCapacity: 30
-    requirements: []
+    requirements: ["copper/50", "graphite/35", "titanium/30", "plastanium/20"]
     category: turret
     buildVisibility: shown
     alwaysUnlocked: true

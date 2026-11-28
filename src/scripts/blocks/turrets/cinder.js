@@ -5,7 +5,7 @@ const oilConsumer = blockType.consumeLiquid(Liquids.oil, ammo.oilPerShot);
 oilConsumer.optional = true;
 oilConsumer.update = false;
 
-ammo.registerAmmo(blockType, "blastCompound");
+ammo.registerAmmo(blockType, "blastCompound", 3);
 
 blockType.buildType = () => extend(ItemTurret.ItemTurretBuild, blockType, {
     range() {

@@ -6,11 +6,11 @@
     range: 88
     reload: 30
     rotateSpeed: 6
-    maxAmmo: 1
+    maxAmmo: 2
     shootX: 0
     shootY: 0
     inaccuracy: 0
-    requirements: []
+    requirements: ["copper/70", "lead/55", "silicon/45", "titanium/25"]
     category: turret
     buildVisibility: shown
     alwaysUnlocked: true

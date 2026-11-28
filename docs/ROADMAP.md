@@ -33,6 +33,24 @@ Pengukuran headless Mindustry `160.8` mengambil 18 tembakan per kondisi dengan a
 
 Items Turret mencatat laju Silicon yang sama dengan Inductor. Tembakan Copper tetap sekitar 2,00 per detik dengan dan tanpa daya. Untuk membandingkan efektivitas di arena, ukur terpisah dampak Chain Lightning, overcharge, kerucut dan pantulan Plastanium, serta fragmen dan api Cinder.
 
+## Balancing ekonomi 0.1.6
+
+Ketiga turret diposisikan sebagai pertahanan jarak dekat Serpulo. Uji arena headless Mindustry `160.8` membandingkan ZIP developer `0.1.5` dan source `0.1.6`. Tiap turret menembak otomatis selama 10 detik dengan suplai yang dicatat. Target berada sekitar tujuh tile dari turret. Uji memakai dua percobaan per kondisi untuk unit darat tunggal, kelompok lima unit darat, unit terbang, dan tembok. Damage dihitung sesudah proyektil dan efek api selesai. Uji overcharge tambahan memakai satu Illuminator berdaya.
+
+| Turret | Bahan konstruksi | Tembakan per item | Pemakaian item per 10 detik, sebelum → sesudah |
+| --- | --- | ---: | ---: |
+| Inductor | 70 Copper, 55 Lead, 45 Silicon, 25 Titanium | 2 | 33 → 16,5 dengan daya |
+| Vise | 75 Copper, 60 Graphite, 45 Titanium, 20 Plastanium | 3 | 20 → 6,7 |
+| Cinder | 50 Copper, 35 Graphite, 30 Titanium, 20 Plastanium | 3 | 20 → 6,7 |
+
+Pemakaian item dihitung sebagai jumlah tembakan yang dilepas dibagi tembakan per item. Sisa amunisi yang masih termuat belum dihitung sebagai pemakaian. Kapasitas tiap blok khusus setara isi satu item. Items Turret memakai satu tembakan per item untuk uji pergantian amunisi. Vise dan Cinder memakai satu unit oli per tembakan di mode yang membutuhkannya.
+
+- **Inductor.** Pada `0.1.6`, Inductor berdaya memberi sekitar 2.351 damage total pada kelompok dan 594 pada satu unit. Salvo Silicon memberi 2.783 pada kedua kondisi dengan sekitar 24,2 Silicon. Inductor memberi sekitar 59 pada tembok biasa dan 772 pada Illuminator berdaya dalam uji overcharge.
+- **Vise.** Dalam formasi menyebar, daya dan oli meningkatkan damage total dari 840 menjadi 1.890. Dalam formasi rapat, pierce Vise memberi sekitar 1.890 dan Fuse Titanium sekitar 7.260. Uji gerak menyamping menghasilkan 504 damage tanpa suplai dan 420 dengan oli saja. Pembidik bawaan memakai kecepatan dasar proyektil, sedangkan bonus oli diterapkan setelah proyektil dibuat. Ulangi dengan lintasan lain sebelum menyetel mode ini.
+- **Cinder.** Oli menaikkan damage terhadap kelompok dari sekitar 1.553 ke 2.315 dengan 20 unit oli. Swarmer Blast Compound memberi sekitar 8.675 pada formasi yang sama dan memakai setara 13,6 Blast Compound. Efek fragmentasi dan api membuat hasil bervariasi antarpercobaan.
+
+Uji ini memverifikasi biaya dan konsumsi amunisi di headless. Pemakaian dalam gelombang bergerak dan pengujian multiplayer tetap masuk tahap balancing.
+
 ## Cakupan build
 
 - Build developer memuat Items Turret untuk uji mekanisme proyektil. ZIP developer disimpan lokal di `dist/` dengan nama `RE-Turrets-dev-v<versi>.zip`. Folder `dist/` diabaikan Git, dan `-Publish` menolak paket yang memuat Items Turret.
@@ -65,7 +83,7 @@ Vise adalah prototipe turret 3×3 khusus Plastanium dengan [base](../src/sprites
 
 Cinder adalah prototipe turret 3×3 khusus Blast Compound dengan [base](../src/sprites/blocks/cinder-base.png) dan [head satu laras](../src/sprites/blocks/cinder.png). Tembakan memakai logika Blast Compound dari Items Turret. Oli menambah jangkauan, menyalakan api di area ledakan dan jalur fragmen, serta membakar unit yang terkena tembakan.
 
-Vise dan Cinder menembak dari tengah mulut laras masing-masing. Keduanya memakai kapasitas satu amunisi dan statistik blok sementara untuk pengujian sebelum balancing.
+Vise dan Cinder menembak dari tengah mulut laras masing-masing. Saat pertama diaktifkan, keduanya memuat satu tembakan per item. Kapasitas dan biaya terbaru tercatat di bagian balancing ekonomi.
 
 Di Mindustry `160.8`, uji headless memverifikasi empat mode suplai Vise dan dua mode Cinder, termasuk konsumsi oli per tembakan. Uji efek mengonfirmasi pecahan kerucut dan pantulan Vise, serta jangkauan +30%, pecahan, dan damage api Cinder. Api tanah mengenai unit darat, dan unit yang terbakar tetap menerima damage setelah keluar dari area api. Klien Desktop berhasil merender sprite ketiga prototipe.
 
