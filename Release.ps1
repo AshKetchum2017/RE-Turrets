@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-Membuat ZIP impor untuk versi di src/mod.hjson. Paket developer yang memuat Items Turret disimpan lokal.
+Membuat ZIP developer dan publik untuk versi di src/mod.hjson. Opsi -Publish mengunggah ZIP publik.
 .EXAMPLE
 .\Release.ps1
 .EXAMPLE
@@ -69,6 +69,31 @@ function Assert-ReleaseZip {
         }
     } finally {
         $zip.Dispose()
+    }
+}
+
+function Get-ReleaseProfiles {
+    param($SourceHashes, [string]$Dist, [string]$ArtifactBase, [string]$Tag)
+
+    $prototypeEntries = @(
+        'content/blocks/re-turret.hjson'
+        'scripts/blocks/turrets/re-turret.js'
+        'sprites/blocks/re-turret.png'
+    )
+    $present = @($prototypeEntries | Where-Object { $SourceHashes.ContainsKey($_) })
+    if ($present.Count -gt 0) {
+        if ($present.Count -ne $prototypeEntries.Count) { throw 'File Items Turret di src tidak lengkap.' }
+        [pscustomobject]@{
+            Path = Join-Path $Dist "$ArtifactBase-dev-$Tag.zip"
+            Hashes = $SourceHashes
+        }
+    }
+
+    $publicHashes = [Collections.Generic.Dictionary[string,string]]::new($SourceHashes, [StringComparer]::Ordinal)
+    foreach ($entry in $prototypeEntries) { [void]$publicHashes.Remove($entry) }
+    [pscustomobject]@{
+        Path = Join-Path $Dist "$ArtifactBase-$Tag.zip"
+        Hashes = $publicHashes
     }
 }
 
@@ -154,11 +179,6 @@ $src = Get-Item -LiteralPath (Join-Path $root.FullName 'src')
 if (!$src.PSIsContainer -or ($src.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
     throw 'Direktori src harus berada di dalam root mod.'
 }
-$containsItemsTurret = (Test-Path -LiteralPath (Join-Path $src.FullName 'content/blocks/re-turret.hjson') -PathType Leaf) -or
-    (Test-Path -LiteralPath (Join-Path $src.FullName 'scripts/blocks/turrets/re-turret.js') -PathType Leaf)
-if ($Publish -and $containsItemsTurret) {
-    throw 'Paket developer memuat Items Turret dan hanya disimpan lokal. Publikasi menunggu paket publik tanpa blok uji ini.'
-}
 $manifestPath = Join-Path $src.FullName 'mod.hjson'
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8
 $modId = Read-ManifestValue $manifest 'name'
@@ -173,9 +193,7 @@ if ($PSBoundParameters.ContainsKey('Version') -and $Version -cne $sourceVersion)
 $tag = "v$sourceVersion"
 $artifactBase = ($root.Name -replace '[^A-Za-z0-9-]+', '-').Trim('-')
 if (!$artifactBase) { $artifactBase = $modId }
-if ($containsItemsTurret) { $artifactBase += '-dev' }
 $dist = Join-Path $root.FullName 'dist'
-$zipPath = Join-Path $dist "$artifactBase-$tag.zip"
 if (Test-Path -LiteralPath $dist) {
     $distItem = Get-Item -LiteralPath $dist
     if (!$distItem.PSIsContainer -or ($distItem.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
@@ -204,7 +222,18 @@ foreach ($item in Get-ChildItem -LiteralPath $src.FullName -Recurse -Force) {
     $sourceHashes.Add($entry, (Get-ReleaseFileHash $item.FullName))
 }
 
-if ($Publish) {
+$profiles = @(Get-ReleaseProfiles $sourceHashes $dist $artifactBase $tag)
+$zipPath = $profiles[-1].Path
+foreach ($releaseProfile in $profiles) {
+    if (!(Test-Path -LiteralPath $releaseProfile.Path)) { continue }
+    try {
+        Assert-ReleaseZip $releaseProfile.Path $releaseProfile.Hashes
+    } catch {
+        throw "ZIP versi $sourceVersion sudah ada dan berbeda dari src. Gunakan versi baru untuk isi yang berbeda. $($_.Exception.Message)"
+    }
+}
+
+if ($Publish -and !$WhatIfPreference) {
     $gh = Get-Command gh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($null -eq $gh -or $null -eq $git) { throw 'Git dan GitHub CLI (gh) diperlukan untuk publikasi.' }
@@ -223,39 +252,37 @@ if ($Publish) {
 }
 
 Write-Host "Mod $modId | Versi $sourceVersion | Tag $tag"
-if (Test-Path -LiteralPath $zipPath) {
-    try {
-        Assert-ReleaseZip $zipPath $sourceHashes
-    } catch {
-        throw "ZIP versi $sourceVersion sudah ada dan berbeda dari src. Gunakan versi baru untuk isi yang berbeda. $($_.Exception.Message)"
-    }
-} else {
-    if (!$PSCmdlet.ShouldProcess($zipPath, 'Buat ZIP rilis')) { return }
-    [void][IO.Directory]::CreateDirectory($dist)
-    $tempZip = Join-Path $dist ('.' + [guid]::NewGuid().ToString('N') + '.tmp')
+foreach ($releaseProfile in $profiles) {
+    if (!(Test-Path -LiteralPath $releaseProfile.Path)) {
+        if (!$PSCmdlet.ShouldProcess($releaseProfile.Path, 'Buat ZIP rilis')) { continue }
+        [void][IO.Directory]::CreateDirectory($dist)
+        $tempZip = Join-Path $dist ('.' + [guid]::NewGuid().ToString('N') + '.tmp')
 
-    try {
-        $zip = [IO.Compression.ZipFile]::Open($tempZip, [IO.Compression.ZipArchiveMode]::Create)
         try {
-            foreach ($entry in ($sourcePaths.Keys | Sort-Object)) {
-                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $sourcePaths[$entry], $entry)
+            $zip = [IO.Compression.ZipFile]::Open($tempZip, [IO.Compression.ZipArchiveMode]::Create)
+            try {
+                foreach ($entry in ($releaseProfile.Hashes.Keys | Sort-Object)) {
+                    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $sourcePaths[$entry], $entry)
+                }
+            } finally {
+                $zip.Dispose()
             }
-        } finally {
-            $zip.Dispose()
-        }
 
-        Assert-ReleaseZip $tempZip $sourceHashes
-        [IO.File]::Move($tempZip, $zipPath)
-    } finally {
-        if ([IO.File]::Exists($tempZip)) { [IO.File]::Delete($tempZip) }
+            Assert-ReleaseZip $tempZip $releaseProfile.Hashes
+            [IO.File]::Move($tempZip, $releaseProfile.Path)
+        } finally {
+            if ([IO.File]::Exists($tempZip)) { [IO.File]::Delete($tempZip) }
+        }
     }
+
+    Write-Host "ZIP $($releaseProfile.Path)"
+    $profileHash = Get-ReleaseFileHash $releaseProfile.Path
+    Write-Host "SHA-256 $profileHash"
+    if ($releaseProfile.Path -ceq $zipPath) { $zipHash = $profileHash }
 }
 
-Write-Host "ZIP $zipPath"
-$zipHash = Get-ReleaseFileHash $zipPath
-Write-Host "SHA-256 $zipHash"
+if (!$Publish -or !$PSCmdlet.ShouldProcess("$repository/$tag", "Buat tag jika diperlukan, unggah $([IO.Path]::GetFileName($zipPath)), dan siapkan rilis")) { return }
 $zipFile = Get-Item -LiteralPath $zipPath
-if (!$Publish -or !$PSCmdlet.ShouldProcess("$repository/$tag", "Buat tag jika diperlukan, unggah $($zipFile.Name), dan siapkan rilis")) { return }
 
 if (!$hasTag) {
     $null = Invoke-ReleaseApi 'git/refs' -Options @('--method', 'POST', '-f', "ref=$remoteRef", '-f', "sha=$commit") `
