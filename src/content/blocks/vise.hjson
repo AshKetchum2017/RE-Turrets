@@ -8,6 +8,8 @@
     rotateSpeed: 6
     maxAmmo: 3
     shootY: 17
+    recoil: 2.75
+    recoilPow: 1.25
     hasLiquids: true
     liquidCapacity: 30
     requirements: ["copper/135", "graphite/110", "titanium/80", "plastanium/45"]

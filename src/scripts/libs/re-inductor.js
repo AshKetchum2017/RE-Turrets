@@ -58,6 +58,7 @@ function configure(blockType, scale, coilHex, powerPerTick){
     }
 
     function drawHead(x, y, angle, power, lift, leftRecoil, rightRecoil, leftPulse, rightPulse){
+        const armorForward = armorY + lift * 0.4;
         Draw.rect(parts.head, x, y, angle);
         drawPart(parts.barrelLeft, x, y, angle, -barrelX, barrelCenterY - leftRecoil);
         drawPart(parts.barrelRight, x, y, angle, barrelX, barrelCenterY - rightRecoil);
@@ -67,18 +68,18 @@ function configure(blockType, scale, coilHex, powerPerTick){
 
         if (power > 0.001) {
             Draw.blend(Blending.additive);
-            Draw.color(coilColor, power * (0.58 + leftPulse * 0.4));
-            drawPart(parts.leftGlow, x, y, angle, -armorX - lift, armorY);
-            Draw.color(coilColor, power * (0.58 + rightPulse * 0.4));
-            drawPart(parts.rightGlow, x, y, angle, armorX + lift, armorY);
-            Draw.color(coilColor, power * 0.42);
+            Draw.color(coilColor, power * (0.72 + leftPulse * 0.28));
+            drawPart(parts.leftGlow, x, y, angle, -armorX - lift, armorForward);
+            Draw.color(coilColor, power * (0.72 + rightPulse * 0.28));
+            drawPart(parts.rightGlow, x, y, angle, armorX + lift, armorForward);
+            Draw.color(coilColor, power * 0.55);
             drawPart(parts.rearGlow, x, y, angle, 0, rearY);
             Draw.blend();
             Draw.color();
         }
 
-        drawPart(parts.armorLeft, x, y, angle, -armorX - lift, armorY);
-        drawPart(parts.armorRight, x, y, angle, armorX + lift, armorY);
+        drawPart(parts.armorLeft, x, y, angle, -armorX - lift, armorForward);
+        drawPart(parts.armorRight, x, y, angle, armorX + lift, armorForward);
         drawPart(parts.rear, x, y, angle, 0, rearY);
     }
 
@@ -122,8 +123,8 @@ function configure(blockType, scale, coilHex, powerPerTick){
                 this.super$updateTile();
                 if (Vars.headless) return;
                 power = Mathf.approachDelta(power, ammo.hasPower(this) ? 1 : 0, 0.12);
-                leftPulse = Mathf.approachDelta(leftPulse, 0, 0.1);
-                rightPulse = Mathf.approachDelta(rightPulse, 0, 0.1);
+            leftPulse = Mathf.approachDelta(leftPulse, 0, 0.075);
+            rightPulse = Mathf.approachDelta(rightPulse, 0, 0.075);
             },
 
             handleBullet(bullet, offsetX, offsetY, angleOffset){
@@ -143,7 +144,7 @@ function configure(blockType, scale, coilHex, powerPerTick){
 
             draw(){
                 const previous = Draw.z();
-                const lift = power * (0.53 + Math.sin((Time.time + this.id) / 14) * 0.12);
+                const lift = power * scale * (1.85 + Math.sin((Time.time + this.id) / 12) * 0.85);
                 const recoils = this.curRecoils;
                 const leftRecoil = recoils == null ? 0 : Mathf.pow(recoils[0], blockType.recoilPow) * blockType.recoil;
                 const rightRecoil = recoils == null ? 0 : Mathf.pow(recoils[1], blockType.recoilPow) * blockType.recoil;

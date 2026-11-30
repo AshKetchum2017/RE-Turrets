@@ -11,6 +11,7 @@ ammo.registerAmmo(blockType, "plastanium", 3, 0);
 
 const portX = 5.5, portY = -2.375;
 const dimAccent = Color.valueOf("676c49");
+const accentGlowColor = Color.valueOf("d1f477");
 const oilHighlight = Color.valueOf("e7b56e");
 const oilSplash = new Effect(23, 64, cons(e => {
     Draw.color(oilHighlight, e.color, e.fin() * 0.42);
@@ -44,6 +45,13 @@ function drawHead(x, y, angle, powered, recoil){
     drawPart(parts.accentLeft, x, y, angle, -5.25, 4.5);
     drawPart(parts.accentRight, x, y, angle, 5.25, 4.5);
     Draw.color();
+    if (powered){
+        Draw.blend(Blending.additive);
+        Draw.color(accentGlowColor, 0.82);
+        drawPart(parts.accentGlow, x, y, angle, 0, 4.5);
+        Draw.blend();
+        Draw.color();
+    }
     drawPart(parts.barrel, x, y, angle, 0, 9.75 - recoil);
     drawPart(parts.barrelCover, x, y, angle, 0, 3.75);
 }
@@ -54,6 +62,7 @@ blockType.drawer = extend(DrawBlock, {
         parts = {
             base: part("-base"), headBase: part(""), headArmor: part("-head-armor"),
             accentLeft: part("-accent-l"), accentRight: part("-accent-r"),
+            accentGlow: part("-accent-glow"),
             barrel: part("-barrel"), barrelCover: part("-barrel-cover"),
             oilOff: part("-oil-off"), oilOn: part("-oil-on"),
             powerOff: part("-power-off"), powerOn: part("-power-on"), icon: part("-icon")

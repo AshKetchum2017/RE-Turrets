@@ -190,6 +190,8 @@ Pengujian Android pada build `0.1.6` menemukan bahwa efek sulit terlihat saat zo
 
 Source meningkatkan kontras dan ukuran petir Inductor, jejak proyektil, percikan oli dan efek pecahan Vise, serta ledakan dan api tanah Cinder. Renderer Desktop Mindustry `160.8` membandingkan efek pada 0,75 dan 2 piksel per unit dunia. Pada zoom jauh, petir, efek kerucut, pantulan, ledakan, dan api tanah menampilkan lebih banyak piksel terang dalam sampel uji. Regresi jangkauan dan suplai menghasilkan 80 hit dari 80 tembakan, dan 22 skenario hit langsung Cinder cocok dengan baseline.
 
+Gerak recoil diperbesar dan laras kembali lebih perlahan. Pada 0,75 piksel per unit dunia, ujung laras mundur 2–3 piksel dalam lima kondisi yang direkam, dibanding 0–1 piksel sebelumnya. Kedua Inductor memperlebar gerak armor samping saat berdaya, dan uji fase terendah serta tertinggi memperlihatkan gerakan pada kedua sisi. Glow armor Inductor, aksen berdaya Vise, dan armor Cinder beroli juga lebih terang dalam perbandingan Desktop. Regresi 80 tembakan otomatis lulus kembali.
+
 ## Langkah awal
 
 Sempurnakan Silicon, Plastanium, dan Blast Compound secara berurutan di Items Turret. Setiap amunisi diuji perilaku dan performanya sebelum pindah ke amunisi berikutnya. Hasil kedua uji menjadi dasar desain turret khusus.
@@ -206,7 +208,7 @@ Di Mindustry `160.8`, uji headless Erekir memeriksa giliran laras, recoil, posis
 
 Prototipe `re-turrets-inductor-serpulo` memakai ukuran 2×2 dan statistik Inductor 3×3 sebagai titik awal.
 
-Inductor Serpulo menggambar base dan indikator daya pada posisi tetap. Head, coil, dua laras, dan tiga panel armor ikut berputar. Armor berada di layer teratas. Daya mencerahkan coil dan membuka celah kecil bercahaya di kedua armor samping. Rear Armor mendapat glow tipis pada sisi dalam. Tembakan memundurkan laras yang aktif dan memperkuat glow di sisinya jika berdaya. Tembakan biasa memakai kilatan dan asap bawaan. Listrik pada tembakan berdaya dimulai di mulut laras dan menjalar ke belakang dengan cabang pendek ke sisi luar.
+Inductor Serpulo menggambar base dan indikator daya pada posisi tetap. Head, coil, dua laras, dan tiga panel armor ikut berputar. Armor berada di layer teratas. Daya mencerahkan coil dan membuat kedua armor samping melayang di atas celah bercahaya. Rear Armor mendapat glow pada sisi dalam. Tembakan memundurkan laras yang aktif dan memperkuat glow di sisinya jika berdaya. Tembakan biasa memakai kilatan dan asap bawaan. Listrik pada tembakan berdaya dimulai di mulut laras dan menjalar ke belakang dengan cabang pendek ke sisi luar.
 
 Uji headless Mindustry `160.8` memeriksa urutan laras, recoil per laras, posisi proyektil saat menghadap utara dan timur, serta mode Silicon dan bonus reload. Klien Desktop memeriksa ikon menu, sprite berlapis, pergantian indikator setelah daya diputus, dan efek di mulut laras.
 
@@ -214,7 +216,7 @@ Uji headless Mindustry `160.8` memeriksa urutan laras, recoil per laras, posisi 
 
 Vise adalah turret 3×3 khusus Plastanium. Oli saja menambah kecepatan, daya saja mengaktifkan pecahan berbentuk kerucut, dan keduanya mengaktifkan pantulan pada unit musuh.
 
-[Sprite Vise V2](../src/sprites/blocks/vise/) memakai indikator oli dan daya yang tetap pada base. Head berputar dengan urutan gambar dari atas ke bawah yaitu Barrel Cover, Barrel, Accent kiri dan kanan, Head Armor, lalu Head Base. Kedua Accent meredup saat daya putus. Laras bergerak 1 unit saat memakai oli saja dan 1,5 unit dalam tiga mode lainnya. Dua lubang pada Head Base memercikkan oli ketika turret menembak di mode oli saja. Sprite dan ikon lama disimpan lokal di `art/archive/sprites/`.
+[Sprite Vise V2](../src/sprites/blocks/vise/) memakai indikator oli dan daya yang tetap pada base. Head berputar dengan urutan gambar dari atas ke bawah yaitu Barrel Cover, Barrel, Accent kiri dan kanan, Head Armor, lalu Head Base. Kedua Accent punya glow hijau saat berdaya dan meredup saat daya putus. Laras bergerak 2,75 unit saat memakai oli saja dan 4,125 unit dalam tiga mode lainnya. Dua lubang pada Head Base memercikkan oli ketika turret menembak di mode oli saja. Sprite dan ikon lama disimpan lokal di `art/archive/sprites/`.
 
 Uji Desktop Mindustry `160.8` memeriksa ikon menu, indikator dan Accent untuk empat mode suplai, serta recoil dan percikan dari kedua lubang saat turret menghadap utara dan timur. Uji headless memeriksa perilaku proyektil dan konsumsi oli. Dalam 40 perbandingan terhadap Vise lama pada 60 tick per detik, semua hit lama terjaga. Vise V2 juga mengenai Dagger pada jarak 85 unit tanpa suplai dan 79 unit dengan oli saja. Uji integrasi Desktop dengan Sandbox Lab mencakup save dan skematik.
 
@@ -222,7 +224,7 @@ Uji Desktop Mindustry `160.8` memeriksa ikon menu, indikator dan Accent untuk em
 
 Cinder adalah turret 3×3 khusus Blast Compound. Oli menambah jangkauan bidik sebesar 30%, menyalakan api di area ledakan dan jalur fragmen, serta membakar unit yang terkena tembakan.
 
-[Sprite Cinder V2](../src/sprites/blocks/cinder/) menggambar Barrel Cover, Barrel, Front Armor dan Rear Armor kiri dan kanan, lalu Head Base dari atas ke bawah. Indikator oli tetap pada Turret Base. Laras bergerak mundur 1,25 unit saat menembak. Saat tersedia cukup oli untuk satu tembakan, glow jingga bergerak di tepi dan ventilasi Front Armor serta di sudut atas dalam kedua Rear Armor. Animasi memakai satu atlas berisi 12 bingkai berukuran 96×96. Sprite dan draf lama disimpan lokal di `art/archive/sprites/`.
+[Sprite Cinder V2](../src/sprites/blocks/cinder/) menggambar Barrel Cover, Barrel, Front Armor dan Rear Armor kiri dan kanan, lalu Head Base dari atas ke bawah. Indikator oli tetap pada Turret Base. Laras bergerak mundur sekitar 3,44 unit saat menembak. Saat tersedia cukup oli untuk satu tembakan, glow jingga bergerak di tepi dan ventilasi Front Armor serta di sudut atas dalam kedua Rear Armor. Animasi memakai satu atlas berisi 12 bingkai berukuran 96×96. Sprite dan draf lama disimpan lokal di `art/archive/sprites/`.
 
 Uji Desktop Mindustry `160.8` memeriksa ikon, animasi glow pada kedua arah, indikator saat oli habis, dan recoil. Mulut laras diselaraskan dengan sprite V2 dan durasi proyektil disesuaikan untuk mempertahankan jarak nominal dari pusat blok. Pada uji headless 60 tick per detik, 22 skenario hit langsung dan dua skenario pecah tanpa target cocok dengan Cinder lama. Uji juga memeriksa fragmen, konsumsi oli, api tanah pada unit darat, dan damage bakar setelah unit keluar dari area api. Save lama dan skematik bersama Sandbox Lab berhasil dimuat.
 
