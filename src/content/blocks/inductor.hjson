@@ -1,5 +1,5 @@
 {
-    name: "RE: Inductor"
+    name: "RE: Inductor Erekir"
     description: "Alternates silicon shots between two barrels. Power increases fire rate by 40% and lets shots trigger chain lightning and interact with enemy power networks."
     size: 3
     health: 900
@@ -10,6 +10,11 @@
     shootX: 0
     shootY: 0
     inaccuracy: 0
+    recoils: 2
+    recoil: 1
+    recoilTime: 11
+    shootEffect: none
+    smokeEffect: none
     requirements: ["copper/70", "lead/55", "silicon/45", "titanium/25"]
     category: turret
     buildVisibility: shown

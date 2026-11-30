@@ -140,17 +140,17 @@ Pemeriksaan impor untuk paket developer `0.1.6` menunggu build rilis. ZIP `0.1.5
 
 Sempurnakan Silicon, Plastanium, dan Blast Compound secara berurutan di Items Turret. Setiap amunisi diuji perilaku dan performanya sebelum pindah ke amunisi berikutnya. Hasil kedua uji menjadi dasar desain turret khusus.
 
-### Inductor
+### Inductor Erekir V2
 
-Inductor adalah prototipe turret khusus 3×3 yang memakai amunisi Silicon. Inductor dan Items Turret memakai konfigurasi proyektil yang sama untuk homing, Chain Lightning, overcharge, dan injeksi daya. Sprite dalam gim menggunakan [base tanpa konektor oranye](../src/sprites/blocks/inductor-base.png) dan [head dua laras](../src/sprites/blocks/inductor.png).
+Inductor Erekir adalah varian 3×3 yang memakai amunisi Silicon. Skrip `inductor-erekir.js` mempertahankan ID blok `re-turrets-inductor` dan konfigurasi proyektil untuk homing, Chain Lightning, overcharge, dan injeksi daya.
 
-Inductor memakai `ShootBarrel` untuk satu tembakan per siklus. Tembakan bergantian keluar dari mulut laras kiri dan kanan, sejajar dengan arah head saat ditembakkan. Homing ringan Silicon masih dapat membelokkan proyektil setelah keluar dari laras. Statistik blok masih sementara untuk balancing.
+[Sprite Erekir](../src/sprites/blocks/inductor-erekir/) memakai panel dari konsep Erekir V2, dengan coil dan kilatan di laras berwarna ungu serta indikator daya kuning. Kedua varian Inductor berbagi logika gambar, recoil, dan efek daya. Inductor Erekir menyesuaikan posisi panel dan titik tembak ke ukuran 3×3. Sprite lama, ikon menu lama, dan drafnya disimpan lokal di `art/archive/sprites/`.
 
-Pada Mindustry `160.8`, uji headless memverifikasi empat tembakan per arah, menghadap utara tanpa daya dan timur dengan daya. Uji efek Silicon pada Inductor mencakup Chain Lightning, overcharge, dan pengisian baterai musuh. Klien Desktop berhasil merender kedua sprite untuk kedua arah.
+Di Mindustry `160.8`, uji headless Erekir memeriksa giliran laras, recoil, posisi proyektil untuk dua arah, dan bonus reload Silicon. Uji Desktop memeriksa ikon menu, panel saat turret berputar, indikator saat daya diputus, dan efek di mulut laras. Save dari ZIP developer `0.1.5` bisa dimuat dan amunisi lama tetap terbaca.
 
 ### Inductor Serpulo V2
 
-Prototipe `re-turrets-inductor-serpulo` memakai footprint 2×2 dan statistik Inductor 3×3 sebagai titik awal. ID `re-turrets-inductor` tetap tersedia untuk save dan map lama. Konsep Inductor Erekir 3×3 menjadi dasar varian berikutnya.
+Prototipe `re-turrets-inductor-serpulo` memakai ukuran 2×2 dan statistik Inductor 3×3 sebagai titik awal.
 
 Inductor Serpulo menggambar base dan indikator daya pada posisi tetap. Head, coil, dua laras, dan tiga panel armor ikut berputar. Armor berada di layer teratas. Daya mencerahkan coil dan membuka celah kecil bercahaya di kedua armor samping. Rear Armor mendapat glow tipis pada sisi dalam. Tembakan memundurkan laras yang aktif dan memperkuat glow di sisinya jika berdaya. Tembakan biasa memakai kilatan dan asap bawaan. Listrik pada tembakan berdaya dimulai di mulut laras dan menjalar ke belakang dengan cabang pendek ke sisi luar.
 
