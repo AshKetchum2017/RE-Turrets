@@ -11,8 +11,9 @@
     shootY: 0
     inaccuracy: 0
     recoils: 2
-    recoil: 1
-    recoilTime: 11
+    recoil: 2.75
+    recoilPow: 1.25
+    recoilTime: 16
     shootEffect: none
     smokeEffect: none
     requirements: ["copper/65", "lead/60", "silicon/45", "graphite/35"]

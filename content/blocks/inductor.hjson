@@ -11,8 +11,9 @@
     shootY: 0
     inaccuracy: 0
     recoils: 2
-    recoil: 1
-    recoilTime: 11
+    recoil: 3.5
+    recoilPow: 1.25
+    recoilTime: 16
     shootEffect: none
     smokeEffect: none
     requirements: ["beryllium/165", "silicon/150", "graphite/130", "tungsten/35"]

@@ -204,8 +204,11 @@ Events.run(Trigger.draw, run(() => {
         const camera = Core.camera;
         if (Math.abs(x - camera.position.x) > camera.width / 2 + Vars.tilesize
             || Math.abs(y - camera.position.y) > camera.height / 2 + Vars.tilesize) return;
-        Draw.color(Pal.darkFlame, Pal.lightFlame, Mathf.absin(now + Number(pos), 6, 1));
-        Fill.circle(x, y, 2.1 + Mathf.absin(now + Number(pos), 4, 0.9));
+        const pulse = Mathf.absin(now + Number(pos), 6, 1);
+        Draw.color(Pal.darkFlame, Pal.lightFlame, 0.35 + 0.5 * pulse);
+        Fill.circle(x, y, 3.3 + 0.65 * pulse);
+        Draw.color(Pal.lightFlame, Color.white, 0.32);
+        Drawf.tri(x, y - 1, 3 + pulse, 4.2 + 2.5 * pulse, 90);
     });
     Draw.reset();
     Draw.z(previousLayer);
