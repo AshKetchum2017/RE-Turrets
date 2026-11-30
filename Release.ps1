@@ -11,12 +11,19 @@ Membuat ZIP developer dan publik untuk versi di src/mod.hjson. Opsi -Publish men
 param(
     [string]$Version,
 
+    [Parameter(Mandatory, ParameterSetName = 'VerifyPublic')]
+    [switch]$VerifyPublic,
+
     [Parameter(Mandatory, ParameterSetName = 'Publish')]
     [switch]$Publish,
 
     [Parameter(ParameterSetName = 'Publish')]
     [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')]
     [string]$Repository = 'AshKetchum2017/RE-Turrets',
+
+    [Parameter(ParameterSetName = 'Publish')]
+    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._/-]*$')]
+    [string]$SourceBranch = 'main',
 
     [Parameter(ParameterSetName = 'Publish')]
     [switch]$Draft
@@ -224,6 +231,14 @@ foreach ($item in Get-ChildItem -LiteralPath $src.FullName -Recurse -Force) {
 
 $profiles = @(Get-ReleaseProfiles $sourceHashes $dist $artifactBase $tag)
 $zipPath = $profiles[-1].Path
+
+if ($VerifyPublic) {
+    if (!(Test-Path -LiteralPath $zipPath -PathType Leaf)) { throw "ZIP publik belum ditemukan [$zipPath]." }
+    Assert-ReleaseZip $zipPath $profiles[-1].Hashes
+    $profiles[-1]
+    return
+}
+
 foreach ($releaseProfile in $profiles) {
     if (!(Test-Path -LiteralPath $releaseProfile.Path)) { continue }
     try {
@@ -244,7 +259,7 @@ if ($Publish -and !$WhatIfPreference) {
     $remoteRef = "refs/tags/$tag"
     $matchingRefs = @(Invoke-ReleaseApi "git/matching-refs/tags/$tag" -Options @('--jq', '.[].ref') -Action "Pemeriksaan tag $tag")
     $hasTag = $matchingRefs -ccontains $remoteRef
-    $commitRef = if ($hasTag) { $remoteRef } else { 'HEAD' }
+    $commitRef = if ($hasTag) { $remoteRef } else { "refs/heads/$SourceBranch" }
     $commit = Invoke-ReleaseApi "commits/$commitRef" -Options @('--jq', '.sha') -Action 'Pembacaan commit rilis'
     if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw "SHA commit rilis tidak valid di $repository." }
     Assert-RemoteSource $commit

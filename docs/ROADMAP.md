@@ -100,6 +100,18 @@ Uji loopback `160.8` dengan satu server dan dua klien Desktop memakai Vise dan C
 - Paket publik memuat keempat turret khusus. Opsi `-Publish` memakai `dist/RE-Turrets-v<versi>.zip` sebagai aset GitHub Releases.
 - Tambahkan `-WhatIf` untuk memeriksa nama kedua ZIP dan target publikasi jika `-Publish` ikut dipakai.
 
+### Impor langsung dari GitHub
+
+Jalankan dari checkout pengembangan di branch `main` setelah ZIP publik dibuat. Skrip memverifikasi ZIP terhadap source, lalu menyalin isinya ke root branch `distribution`. Branch ini hanya berisi isi paket publik, termasuk `mod.hjson`, `scripts/`, `content/`, `sprites/`, dan `bundles/`.
+
+Saat menyiapkan impor GitHub pertama kali, jalankan perintah berikut untuk push branch dan menjadikannya default. Tambahkan `-WhatIf` untuk meninjau perubahan lebih dulu.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "RE-Turrets/Sync-Distribution.ps1" -Push -SetDefault
+```
+
+Untuk pembaruan berikutnya, jalankan skrip yang sama dengan `-Push`. Pemanggilan tanpa `-Push` hanya memperbarui branch lokal. Setelah branch default beralih ke `distribution`, gunakan `git switch main` untuk mengembangkan mod. `Release.ps1 -Publish` tetap memakai `main` untuk membuat tag baru. Gunakan `-SourceBranch` jika nama branch pengembangan berubah.
+
 ## Uji Blast Compound saat balancing
 
 - Ulangi skenario dengan satu server dan dua klien. Sertakan benturan pada unit, benturan pada bangunan, dan habisnya umur proyektil.
