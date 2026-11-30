@@ -127,6 +127,15 @@ Pengukuran terpisah menunjukkan bahwa pulsa lama mencari unit di setiap tile yan
 
 Jumlah tembakan dan puncak proyektil aktif cocok pada setiap pasangan pengukuran. Pada 96 Cinder, median waktu pulsa api turun dari 23,27 ke 5,17 ms. Jejak HP delapan unit dan dua bangunan cocok di seluruh 285 tick uji regresi, termasuk api dari beberapa tim, perpindahan antar-tile, unit terbang, dan bonus bakar 50%. Ulang uji 32 jalur gelombang menghasilkan jumlah tembakan, unit yang lolos, dan HP akhir yang sama. Pengukuran ini mencakup simulasi headless. Rendering klien dan lalu lintas jaringan berada di luar pengukuran.
 
+## Integrasi source 0.1.6
+
+- **Save mandiri.** Di Mindustry `160.8` headless, ZIP developer `0.1.5` membuat save dengan satu tembakan tersimpan di tiap turret. Source `0.1.6` membaca kembali amunisi lama sebagai satu tembakan dan menerapkan kapasitas 2/3/3 saat item baru dimasukkan ke Inductor, Vise, dan Cinder. Save dari source terkini mempertahankan amunisi parsial, oli, sudut turret, dan progres reload. Cinder berhasil menembakkan Blast Compound mode oli setelah save dimuat ulang.
+- **Desktop bersama Sandbox Lab.** Source RE: Sandbox Lab `2.0.0` memberi daya, oli, dan tiga jenis amunisi ke RE: Turrets `0.1.6`. Inductor menembak dari dua laras secara bergantian, Vise mencapai 6,24 unit per tick, dan Cinder mengaktifkan efek api. Panel Unit Spawner menambah enam Dagger musuh dalam dua pembaruan, empat lalu dua. Pembersihan menghapus enam unit uji dan mempertahankan satu Dagger dari luar spawner.
+- **Schematic dan map kustom.** Schematic gabungan 11 blok berhasil ditulis, dibaca, dan ditempatkan ulang di Desktop. Map kustom dari hasil penempatan berhasil dimuat. Ketiga konfigurasi sumber item dan kedua konfigurasi sumber oli ikut terbaca. Sprite turret dan blok Lab yang diuji termuat di atlas Desktop.
+- **Regresi multiplayer Cinder.** Setelah optimasi pulsa api, ulang uji satu server dan dua klien memeriksa lima skenario dari balancing. Ketiga proses mencatat tiga tembakan per skenario. HP akhir, kematian unit pada kedaluwarsa berminyak, serta sisa amunisi dan oli cocok. Kedua klien mencatat nol event damage Cinder lokal pada unit uji.
+
+Pemeriksaan impor untuk paket developer `0.1.6` menunggu build rilis. ZIP `0.1.5` dipakai sebagai sumber save lama dalam uji ini.
+
 ## Langkah awal
 
 Sempurnakan Silicon, Plastanium, dan Blast Compound secara berurutan di Items Turret. Setiap amunisi diuji perilaku dan performanya sebelum pindah ke amunisi berikutnya. Hasil kedua uji menjadi dasar desain turret khusus.
