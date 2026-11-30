@@ -1,0 +1,23 @@
+{
+    name: "RE: Cinder"
+    description: "Fires blast compound shells that break into fragments. Oil extends range and lets the blast and fragments leave ground fire and ignite enemy units on hit."
+    size: 3
+    health: 1530
+    range: 144
+    reload: 42
+    rotateSpeed: 5
+    maxAmmo: 3
+    shootY: 15.05
+    recoil: 1.25
+    hasLiquids: true
+    liquidCapacity: 30
+    requirements: ["copper/115", "lead/70", "graphite/85", "titanium/65", "silicon/45"]
+    shownPlanets: ["serpulo"]
+    category: turret
+    buildVisibility: shown
+    research: {
+        parent: swarmer
+        objectives: ["blast-mixer"]
+        requirements: ["copper/2800", "lead/1700", "graphite/2300", "titanium/1700", "silicon/1250"]
+    }
+}

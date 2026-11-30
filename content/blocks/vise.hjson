@@ -1,0 +1,22 @@
+{
+    name: "RE: Vise"
+    description: "Fires piercing plastanium shots. Oil alone increases shot speed, power alone splits shots into a forward cone, and both allow shots to ricochet between enemy units."
+    size: 3
+    health: 1620
+    range: 136
+    reload: 36
+    rotateSpeed: 6
+    maxAmmo: 3
+    shootY: 17
+    hasLiquids: true
+    liquidCapacity: 30
+    requirements: ["copper/135", "graphite/110", "titanium/80", "plastanium/45"]
+    shownPlanets: ["serpulo"]
+    category: turret
+    buildVisibility: shown
+    research: {
+        parent: salvo
+        objectives: ["plastanium-compressor"]
+        requirements: ["copper/3600", "graphite/2800", "titanium/2200", "plastanium/1100"]
+    }
+}

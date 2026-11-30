@@ -1,0 +1,27 @@
+{
+    name: "RE: Inductor Serpulo"
+    description: "Alternates silicon shots between two barrels. Power increases fire rate by 40% and enables chain lightning and effects on enemy power networks."
+    size: 2
+    health: 1000
+    range: 120
+    reload: 34
+    rotateSpeed: 8
+    maxAmmo: 2
+    shootX: 0
+    shootY: 0
+    inaccuracy: 0
+    recoils: 2
+    recoil: 1
+    recoilTime: 11
+    shootEffect: none
+    smokeEffect: none
+    requirements: ["copper/65", "lead/60", "silicon/45", "graphite/35"]
+    shownPlanets: ["serpulo"]
+    category: turret
+    buildVisibility: shown
+    research: {
+        parent: arc
+        objectives: ["silicon-smelter", "graphite-press"]
+        requirements: ["copper/650", "lead/600", "silicon/450", "graphite/350"]
+    }
+}
