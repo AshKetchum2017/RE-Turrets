@@ -1,6 +1,6 @@
 const ammo = require("re-turrets/libs/re-turret-ammo");
 
-function configure(blockType, scale, coilHex){
+function configure(blockType, scale, coilHex, powerPerTick){
     const barrelX = 1.5 * scale;
     const barrelCenterY = 7.5 * scale;
     const muzzleY = 11.75 * scale;
@@ -18,9 +18,9 @@ function configure(blockType, scale, coilHex){
     shoot.shots = 1;
     blockType.shoot = shoot;
 
-    const powerConsumer = blockType.consumePower(ammo.powerPerTick);
+    const powerConsumer = blockType.consumePower(powerPerTick);
     powerConsumer.optional = true;
-    ammo.registerAmmo(blockType, "silicon", 2);
+    ammo.registerAmmo(blockType, "silicon", 2, muzzleY);
 
     const poweredMuzzle = new Effect(12, cons(e => {
         const angle = e.rotation - 90;

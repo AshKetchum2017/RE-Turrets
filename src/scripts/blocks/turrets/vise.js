@@ -1,20 +1,13 @@
 const ammo = require("re-turrets/libs/re-turret-ammo");
 
-const blockType = extend(ItemTurret, "vise", {
-    init(){
-        this.super$init();
-        const plastanium = this.ammoTypes.get(Items.plastanium);
-        // Mulut laras V2 lebih maju. Pertahankan jarak tempuh maksimum dari pusat turret.
-        plastanium.lifetime -= (this.shootY - 10.5) / plastanium.speed;
-    }
-});
-const powerConsumer = blockType.consumePower(ammo.powerPerTick);
+const blockType = extend(ItemTurret, "vise", {});
+const powerConsumer = blockType.consumePower(1.2);
 powerConsumer.optional = true;
 const oilConsumer = blockType.consumeLiquid(Liquids.oil, ammo.oilPerShot);
 oilConsumer.optional = true;
 oilConsumer.update = false;
 
-ammo.registerAmmo(blockType, "plastanium", 3);
+ammo.registerAmmo(blockType, "plastanium", 3, 0);
 
 const portX = 5.5, portY = -2.375;
 const dimAccent = Color.valueOf("676c49");

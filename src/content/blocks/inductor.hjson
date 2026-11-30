@@ -2,10 +2,10 @@
     name: "RE: Inductor Erekir"
     description: "Alternates silicon shots between two barrels. Power increases fire rate by 40% and lets shots trigger chain lightning and interact with enemy power networks."
     size: 3
-    health: 900
-    range: 88
-    reload: 30
-    rotateSpeed: 6
+    health: 1710
+    range: 160
+    reload: 40
+    rotateSpeed: 3
     maxAmmo: 2
     shootX: 0
     shootY: 0
@@ -15,8 +15,12 @@
     recoilTime: 11
     shootEffect: none
     smokeEffect: none
-    requirements: ["copper/70", "lead/55", "silicon/45", "titanium/25"]
+    requirements: ["beryllium/165", "silicon/150", "graphite/130", "tungsten/35"]
+    shownPlanets: ["erekir"]
     category: turret
     buildVisibility: shown
-    alwaysUnlocked: true
+    research: {
+        parent: diffuse
+        requirements: ["beryllium/3800", "silicon/3400", "graphite/2800", "tungsten/720"]
+    }
 }

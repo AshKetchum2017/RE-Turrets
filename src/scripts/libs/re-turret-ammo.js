@@ -435,7 +435,7 @@ function runBehaviours(states, eventName, context){
     }
 }
 
-function makeBullet(blockType, item, config){
+function makeBullet(blockType, item, config, barrelForward){
     const speed = configValue(config, "speed");
     const damage = configValue(config, "damage");
     const drawStyle = configValue(config, "drawStyle");
@@ -474,7 +474,12 @@ function makeBullet(blockType, item, config){
         init(b){
             // Callback ini menerima init konten dan init proyektil dari Java.
             if (b == null) {
-                if (supply != null && supply.rangeMultiplier != null) this.lifetime = blockType.range / speed;
+                if (barrelForward != null) {
+                    // Pakai range dari HJSON dan hitung jarak dari mulut laras dengan sedikit margin untuk tick awal.
+                    this.lifetime = (blockType.range + 10 - blockType.shootY - barrelForward) / speed;
+                } else if (supply != null && supply.rangeMultiplier != null) {
+                    this.lifetime = blockType.range / speed;
+                }
                 this.super$init();
                 return;
             }
@@ -522,10 +527,10 @@ function makeBullet(blockType, item, config){
     });
 }
 
-function registerAmmo(blockType, itemName, shotsPerItem){
+function registerAmmo(blockType, itemName, shotsPerItem, barrelForward){
     const item = Items[itemName];
     if (item == null) return;
-    const bullet = makeBullet(blockType, item, ammoConfigs[itemName]);
+    const bullet = makeBullet(blockType, item, ammoConfigs[itemName], barrelForward);
     if (shotsPerItem != null) bullet.ammoMultiplier = shotsPerItem;
     blockType.ammoTypes.put(item, bullet);
 }

@@ -51,6 +51,28 @@ Pemakaian item dihitung sebagai jumlah tembakan yang dilepas dibagi tembakan per
 
 Uji ini memverifikasi biaya dan konsumsi amunisi di headless. Hasil gelombang bergerak dicatat pada uji lanjutan.
 
+## Balancing Serpulo dan Erekir
+
+Inductor Serpulo diposisikan di antara Arc dan Lancer. Inductor Erekir masuk setelah Diffuse dan memakai material Erekir. Jangkauannya di antara Diffuse dan Breach. Vise mengisi jarak antara Fuse dan Salvo dengan penetrasi dan pilihan mode suplai. Cinder mengendalikan area dengan api dan jangkauan beroli yang lebih pendek daripada Swarmer.
+
+| Turret | Planet | Jangkauan (unit) | HP | Reload (tick) | Rotasi (°/tick) | Daya opsional (unit/detik) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Inductor Serpulo | Serpulo | 120 | 1.000 | 34 | 8 | 75 |
+| Inductor Erekir | Erekir | 160 | 1.710 | 40 | 3 | 108 |
+| Vise | Serpulo | 136 | 1.620 | 36 | 6 | 72 |
+| Cinder | Serpulo | 144 / 187,2 dengan oli | 1.530 | 42 | 5 | 0 |
+
+| Turret | Biaya build | Prasyarat riset | Biaya riset |
+| --- | --- | --- | --- |
+| Inductor Serpulo | 65 Copper, 60 Lead, 45 Silicon, 35 Graphite | Arc, Silicon Smelter, Graphite Press | 650 Copper, 600 Lead, 450 Silicon, 350 Graphite |
+| Inductor Erekir | 165 Beryllium, 150 Silicon, 130 Graphite, 35 Tungsten | Diffuse | 3.800 Beryllium, 3.400 Silicon, 2.800 Graphite, 720 Tungsten |
+| Vise | 135 Copper, 110 Graphite, 80 Titanium, 45 Plastanium | Salvo, Plastanium Compressor | 3.600 Copper, 2.800 Graphite, 2.200 Titanium, 1.100 Plastanium |
+| Cinder | 115 Copper, 70 Lead, 85 Graphite, 65 Titanium, 45 Silicon | Swarmer, Blast Mixer | 2.800 Copper, 1.700 Lead, 2.300 Graphite, 1.700 Titanium, 1.250 Silicon |
+
+Campaign memakai pohon riset planet masing-masing. Map pengujian dengan lingkungan **Any** dapat memuat keempat turret. Inductor masih memuat dua tembakan per Silicon. Vise dan Cinder memuat tiga tembakan per item amunisi dan mengonsumsi satu unit oli untuk setiap tembakan yang memakai oli.
+
+Di Mindustry `160.8` PC, uji menu dan penempatan memeriksa Serpulo, Erekir, dan map **Any**. Menu Campaign diperiksa saat turret terkunci dan setelah riset dibuka. Uji headless mencatat 80 hit langsung dalam 80 tembakan otomatis pada target diam dua unit sebelum batas jangkauan di sepuluh kombinasi turret dan suplai. DPS hit langsung ke unit sekitar 38 tanpa daya dan 53 dengan daya untuk Inductor Serpulo, 32 dan 45 untuk Inductor Erekir, 70 untuk Vise, serta 50 untuk Cinder. Save dari ZIP developer `0.1.5` dan integrasi save serta skematik dengan Sandbox Lab juga lulus.
+
 ## Bidikan Plastanium dengan oli
 
 Prediksi posisi target pada Vise dan Items Turret menggunakan kecepatan proyektil setelah bonus 20% ketika hanya oli yang tersedia. Pengukuran headless Mindustry `160.8` membandingkan source sebelum dan sesudah koreksi pada 128 kondisi per versi. Setiap kombinasi turret, suplai, dan lintasan diuji empat kali selama delapan detik, masing-masing dua kali memakai pembidik otomatis dan dua kali memakai kontrol logika `shootp`.
@@ -166,7 +188,7 @@ Uji Desktop Mindustry `160.8` memeriksa ikon menu, indikator dan Accent untuk em
 
 ### Cinder V2
 
-Cinder adalah turret 3×3 khusus Blast Compound. Oli menambah jangkauan bidik dari 96 menjadi 124,8 unit, menyalakan api di area ledakan dan jalur fragmen, serta membakar unit yang terkena tembakan.
+Cinder adalah turret 3×3 khusus Blast Compound. Oli menambah jangkauan bidik sebesar 30%, menyalakan api di area ledakan dan jalur fragmen, serta membakar unit yang terkena tembakan.
 
 [Sprite Cinder V2](../src/sprites/blocks/cinder/) menggambar Barrel Cover, Barrel, Front Armor dan Rear Armor kiri dan kanan, lalu Head Base dari atas ke bawah. Indikator oli tetap pada Turret Base. Laras bergerak mundur 1,25 unit saat menembak. Saat tersedia cukup oli untuk satu tembakan, glow jingga bergerak di tepi dan ventilasi Front Armor serta di sudut atas dalam kedua Rear Armor. Animasi memakai satu atlas berisi 12 bingkai berukuran 96×96. Sprite dan draf lama disimpan lokal di `art/archive/sprites/`.
 
