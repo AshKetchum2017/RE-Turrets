@@ -169,7 +169,8 @@ ZIP `0.1.5` dipakai sebagai sumber save lama dalam uji ini. Hasil impor profil `
 - **Mindustry `160.8` PC.** Keempat turret lulus regresi ikon menu, panel, recoil, efek suplai, dan perpindahan kondisi oli atau daya. Menu Serpulo, Erekir, dan **Any** tampil sesuai planet. Menu Campaign mengikuti status riset. Di headless, 80 tembakan otomatis mengenai target dua unit sebelum batas jangkauan di sepuluh kombinasi suplai. Uji Cinder juga mencakup fragmen, api tanah pada unit darat, dan damage bakar ketika unit meninggalkan area api.
 - **Save dan integrasi.** Save dari ZIP developer `0.1.5` tetap memuat amunisi parsial. Kedua profil `0.1.6` berhasil diimpor dari ZIP uji sementara dan dimainkan bersama Sandbox Lab `2.0.0`. Lab memberi daya, oli, Silicon, Plastanium, dan Blast Compound. Uji Unit Spawner, save, serta skematik gabungan lulus.
 - **Multiplayer lokal.** Satu server dan dua klien Desktop memakai profil publik. Server melepaskan 13 tembakan dari lima turret, termasuk Cinder dengan dan tanpa oli. Sisa amunisi, sisa oli, dan HP lima Fortress cocok di ketiga proses. Kedua klien mencatat nol event damage Cinder lokal.
-- **Pemisahan paket.** Profil developer memuat 70 entri termasuk Items Turret dengan 20 jenis amunisi. Profil publik memuat 67 entri dan registrinya hanya berisi empat turret khusus. Dry run `-Publish -WhatIf` memilih ZIP publik. Build rilis resmi, publikasi, dan pengujian Android masih tertunda.
+- **Pemisahan paket.** Profil developer memuat 70 entri termasuk Items Turret dengan 20 jenis amunisi. Profil publik memuat 67 entri dan registrinya hanya berisi empat turret khusus. Dry run `-Publish -WhatIf` memilih ZIP publik.
+- **Verifikasi build resmi.** Kedua ZIP `0.1.6` di `dist/` cocok dengan source dan profil masing-masing. Keduanya lulus impor, pengujian suplai, Unit Spawner, save, dan skematik bersama Sandbox Lab di Mindustry `160.8` PC. Pengujian Android masih tertunda.
 
 ## Langkah awal
 
