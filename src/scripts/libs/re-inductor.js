@@ -20,18 +20,20 @@ function configure(blockType, scale, coilHex, powerPerTick){
 
     const powerConsumer = blockType.consumePower(powerPerTick);
     powerConsumer.optional = true;
-    ammo.registerAmmo(blockType, "silicon", 2, muzzleY);
+    ammo.registerAmmo(blockType, "silicon", 2, muzzleY, coilColor);
 
-    const poweredMuzzle = new Effect(12, cons(e => {
+    const poweredMuzzle = new Effect(20, 64, cons(e => {
         const angle = e.rotation - 90;
         const side = Number(e.data);
-        const reach = (4 + 3 * e.fin()) * scale;
-        Draw.color(coilColor, Color.white, e.fout() * 0.35);
-        Lines.stroke(0.78 * e.fout());
+        const fade = e.fout();
+        const reach = (6 + 5 * e.fin()) * scale;
+        Draw.color(coilColor, Color.white, 0.45);
+        Draw.alpha(fade);
+        Lines.stroke((1.0 + 1.7 * fade) * scale);
         Lines.beginLine();
         Lines.linePoint(e.x, e.y);
         for (let step = 1; step <= 4; step++){
-            let lateral = (side * step * 0.23 + Mathf.randomSeedRange(e.id + step * 7, 0.62)) * scale;
+            let lateral = (side * step * 0.4 + Mathf.randomSeedRange(e.id + step * 7, 1.25)) * scale;
             let behind = -reach * step / 4;
             Lines.linePoint(e.x + Angles.trnsx(angle, lateral, behind),
                 e.y + Angles.trnsy(angle, lateral, behind));
@@ -42,9 +44,11 @@ function configure(blockType, scale, coilHex, powerPerTick){
         if (Mathf.randomSeed(e.id + 37) < 0.35) {
             Lines.line(e.x + Angles.trnsx(angle, 0, -reach * 0.38),
                 e.y + Angles.trnsy(angle, 0, -reach * 0.38),
-                e.x + Angles.trnsx(angle, side * 1.95 * scale, -reach * 0.65),
-                e.y + Angles.trnsy(angle, side * 1.95 * scale, -reach * 0.65));
+                e.x + Angles.trnsx(angle, side * 4.2 * scale, -reach * 0.65),
+                e.y + Angles.trnsy(angle, side * 4.2 * scale, -reach * 0.65));
         }
+        Draw.color(Color.white, fade);
+        Fill.circle(e.x, e.y, 2.7 * scale * fade);
         Draw.reset();
     }));
 
@@ -63,11 +67,11 @@ function configure(blockType, scale, coilHex, powerPerTick){
 
         if (power > 0.001) {
             Draw.blend(Blending.additive);
-            Draw.color(coilColor, power * (0.45 + leftPulse * 0.5));
+            Draw.color(coilColor, power * (0.58 + leftPulse * 0.4));
             drawPart(parts.leftGlow, x, y, angle, -armorX - lift, armorY);
-            Draw.color(coilColor, power * (0.45 + rightPulse * 0.5));
+            Draw.color(coilColor, power * (0.58 + rightPulse * 0.4));
             drawPart(parts.rightGlow, x, y, angle, armorX + lift, armorY);
-            Draw.color(coilColor, power * 0.25);
+            Draw.color(coilColor, power * 0.42);
             drawPart(parts.rearGlow, x, y, angle, 0, rearY);
             Draw.blend();
             Draw.color();

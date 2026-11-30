@@ -46,8 +46,8 @@ const ammoConfigs = {
             width: 8,
             height: 11,
             shrinkY: 0,
-            trailWidth: 1.8,
-            trailLength: 8,
+            trailWidth: 2.6,
+            trailLength: 10,
             trailChance: 0.35,
             pierce: true,
             pierceCap: 3,
@@ -80,11 +80,11 @@ const ammoConfigs = {
                 damageMultiplier: 0.1,
                 buildingDamageMultiplier: PLASTANIUM_BUILDING_DAMAGE_MULTIPLIER,
                 lifetime: 12,
-                width: 4,
-                height: 6,
+                width: 5.5,
+                height: 8,
                 hitSize: 4,
                 shrinkY: 0.35,
-                trailWidth: 0.9,
+                trailWidth: 1.35,
                 trailLength: 4,
                 trailChance: 0.28
             }
@@ -104,7 +104,11 @@ const ammoConfigs = {
         bullet: {
             speed: 4.8,
             damage: 35,
-            buildingDamageMultiplier: BLAST_BUILDING_DAMAGE_MULTIPLIER
+            buildingDamageMultiplier: BLAST_BUILDING_DAMAGE_MULTIPLIER,
+            width: 8,
+            height: 12,
+            trailWidth: 2.2,
+            trailLength: 8
         },
         behaviours: [{
             type: "scatter",
@@ -124,11 +128,11 @@ const ammoConfigs = {
                 damageMultiplier: 0.2,
                 buildingDamageMultiplier: BLAST_BUILDING_DAMAGE_MULTIPLIER,
                 lifetime: 18,
-                width: 4,
-                height: 6,
+                width: 5.5,
+                height: 8,
                 hitSize: 4,
                 shrinkY: 0.35,
-                trailWidth: 0.9,
+                trailWidth: 1.35,
                 trailLength: 4,
                 trailChance: 0.28
             }
@@ -151,8 +155,8 @@ const ammoConfigs = {
             reloadMultiplier: 1.2,
             homingPower: 0.045,
             homingRange: 80,
-            trailWidth: 1.8,
-            trailLength: 8,
+            trailWidth: 2.3,
+            trailLength: 9,
             trailChance: 0.35
         },
         behaviours: [{
@@ -189,13 +193,14 @@ const drawStyleHandlers = {
         bulletType.super$draw(bullet);
     },
     orb(bulletType, bullet, item){
+        bulletType.drawTrail(bullet);
         Draw.color(item.color);
-        Fill.circle(bullet.x, bullet.y, 4.2);
+        Fill.circle(bullet.x, bullet.y, 5.2);
         Draw.color(Color.white);
         Fill.circle(
             bullet.x + Angles.trnsx(bullet.rotation() + 135, 1.6),
             bullet.y + Angles.trnsy(bullet.rotation() + 135, 1.6),
-            1.4
+            1.8
         );
         Draw.reset();
     }
@@ -330,7 +335,7 @@ const behaviourHandlers = {
                 bullet: context.bullet,
                 firstTarget: context.entity,
                 baseDamage: context.damage,
-                color: context.item.color,
+                color: context.bullet.type.hitColor,
                 range: behaviour.range,
                 maxBounces: behaviour.maxBounces,
                 chanceDecay: behaviour.chanceDecay,
@@ -345,7 +350,7 @@ const behaviourHandlers = {
 
             if (target.power.status > 0) {
                 target.damage(context.bullet, context.bullet.team, context.damage * effect.overchargeDamageMultiplier);
-                Call.effect(Fx.hitBulletSmall, target.x, target.y, 0, context.item.color);
+                Call.effect(Fx.hitBulletBig, target.x, target.y, 0, context.bullet.type.hitColor);
             } else {
                 // Simpan energi di baterai jaringan target; status suplai diperbarui oleh graf daya.
                 projectileEffects.chargeBatteries(target.power.graph, Mathf.random(effect.minCharge, effect.maxCharge));
@@ -435,7 +440,7 @@ function runBehaviours(states, eventName, context){
     }
 }
 
-function makeBullet(blockType, item, config, barrelForward){
+function makeBullet(blockType, item, config, barrelForward, projectileColor){
     const speed = configValue(config, "speed");
     const damage = configValue(config, "damage");
     const drawStyle = configValue(config, "drawStyle");
@@ -447,6 +452,7 @@ function makeBullet(blockType, item, config, barrelForward){
     const behaviourStates = prepareBehaviours(config, item, damage);
     const supply = config.supply;
     const serverUnitDamage = Items.blastCompound.equals(item);
+    const color = projectileColor == null ? item.color : projectileColor;
 
     return extend(BasicBulletType, {
         speed: speed,
@@ -460,10 +466,10 @@ function makeBullet(blockType, item, config, barrelForward){
         reloadMultiplier: configValue(config, "reloadMultiplier"),
         homingPower: configValue(config, "homingPower"),
         homingRange: configValue(config, "homingRange"),
-        hitColor: item.color,
-        backColor: item.color,
+        hitColor: color,
+        backColor: color,
         frontColor: Color.white,
-        trailColor: item.color,
+        trailColor: color,
         trailWidth: configValue(config, "trailWidth"),
         trailLength: configValue(config, "trailLength"),
         trailChance: configValue(config, "trailChance"),
@@ -527,10 +533,10 @@ function makeBullet(blockType, item, config, barrelForward){
     });
 }
 
-function registerAmmo(blockType, itemName, shotsPerItem, barrelForward){
+function registerAmmo(blockType, itemName, shotsPerItem, barrelForward, projectileColor){
     const item = Items[itemName];
     if (item == null) return;
-    const bullet = makeBullet(blockType, item, ammoConfigs[itemName], barrelForward);
+    const bullet = makeBullet(blockType, item, ammoConfigs[itemName], barrelForward, projectileColor);
     if (shotsPerItem != null) bullet.ammoMultiplier = shotsPerItem;
     blockType.ammoTypes.put(item, bullet);
 }

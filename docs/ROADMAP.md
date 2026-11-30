@@ -182,7 +182,13 @@ ZIP `0.1.5` dipakai sebagai sumber save lama dalam uji ini. Hasil impor profil `
 - **Save dan integrasi.** Save dari ZIP developer `0.1.5` tetap memuat amunisi parsial. Kedua profil `0.1.6` berhasil diimpor dari ZIP uji sementara dan dimainkan bersama Sandbox Lab `2.0.0`. Lab memberi daya, oli, Silicon, Plastanium, dan Blast Compound. Uji Unit Spawner, save, serta skematik gabungan lulus.
 - **Multiplayer lokal.** Satu server dan dua klien Desktop memakai profil publik. Server melepaskan 13 tembakan dari lima turret, termasuk Cinder dengan dan tanpa oli. Sisa amunisi, sisa oli, dan HP lima Fortress cocok di ketiga proses. Kedua klien mencatat nol event damage Cinder lokal.
 - **Pemisahan paket.** Profil developer memuat 70 entri termasuk Items Turret dengan 20 jenis amunisi. Profil publik memuat 67 entri dan registrinya hanya berisi empat turret khusus. Dry run `-Publish -WhatIf` memilih ZIP publik.
-- **Verifikasi build resmi.** Kedua ZIP `0.1.6` di `dist/` cocok dengan source dan profil masing-masing. Keduanya lulus impor, pengujian suplai, Unit Spawner, save, dan skematik bersama Sandbox Lab di Mindustry `160.8` PC. Pengujian Android masih tertunda.
+- **Verifikasi build resmi.** Kedua ZIP `0.1.6` di `dist/` cocok dengan source dan profil masing-masing. Keduanya lulus impor, pengujian suplai, Unit Spawner, save, dan skematik bersama Sandbox Lab di Mindustry `160.8` PC. Pengguna mengonfirmasi mod berjalan normal di Android.
+
+## Keterbacaan ikon dan efek
+
+Pengujian Android pada build `0.1.6` menemukan bahwa efek sulit terlihat saat zoom out dan ikon turret tampak kecil di pohon riset. Padding transparan pada keempat ikon dipangkas sehingga gambar mengisi sekitar 98% sisi terpanjangnya. Proporsi sprite dipertahankan.
+
+Source meningkatkan kontras dan ukuran petir Inductor, jejak proyektil, percikan oli dan efek pecahan Vise, serta ledakan dan api tanah Cinder. Renderer Desktop Mindustry `160.8` membandingkan efek pada 0,75 dan 2 piksel per unit dunia. Pada zoom jauh, petir, efek kerucut, pantulan, ledakan, dan api tanah menampilkan lebih banyak piksel terang dalam sampel uji. Regresi jangkauan dan suplai menghasilkan 80 hit dari 80 tembakan, dan 22 skenario hit langsung Cinder cocok dengan baseline.
 
 ## Langkah awal
 

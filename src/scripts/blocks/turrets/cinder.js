@@ -7,7 +7,7 @@ oilConsumer.update = false;
 
 ammo.registerAmmo(blockType, "blastCompound", 3);
 
-const oilGlowColor = Color.valueOf("ff9b43");
+const oilGlowColor = Color.valueOf("ffb756");
 let parts;
 
 function drawBase(x, y, oiled){
@@ -28,7 +28,7 @@ function drawHead(x, y, angle, recoil, glow){
 
     if (glow != null){
         Draw.blend(Blending.additive);
-        Draw.color(oilGlowColor, 0.85);
+        Draw.color(oilGlowColor);
         Draw.rect(glow, x, y, angle);
         Draw.blend();
         Draw.color();

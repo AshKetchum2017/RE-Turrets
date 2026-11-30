@@ -11,14 +11,15 @@ ammo.registerAmmo(blockType, "plastanium", 3, 0);
 
 const portX = 5.5, portY = -2.375;
 const dimAccent = Color.valueOf("676c49");
-const oilHighlight = Color.valueOf("b1926c");
-const oilSplash = new Effect(16, cons(e => {
-    Draw.color(e.color, oilHighlight, e.fout() * 0.7);
+const oilHighlight = Color.valueOf("e7b56e");
+const oilSplash = new Effect(23, 64, cons(e => {
+    Draw.color(oilHighlight, e.color, e.fin() * 0.42);
+    Draw.alpha(e.fout());
     for (let i = 0; i < 4; i++){
         const angle = e.rotation + Mathf.randomSeedRange(e.id + i * 7, 29);
-        const distance = (2.5 + Mathf.randomSeed(e.id + i * 13) * 4) * e.fin();
+        const distance = (4 + Mathf.randomSeed(e.id + i * 13) * 6) * e.fin();
         Fill.square(e.x + Angles.trnsx(angle, distance), e.y + Angles.trnsy(angle, distance),
-            0.62 * e.fout(), angle);
+            0.8 + 0.95 * e.fout(), angle);
     }
     Draw.reset();
 }));
