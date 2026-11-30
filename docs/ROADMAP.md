@@ -156,9 +156,13 @@ Inductor Serpulo menggambar base dan indikator daya pada posisi tetap. Head, coi
 
 Uji headless Mindustry `160.8` memeriksa urutan laras, recoil per laras, posisi proyektil saat menghadap utara dan timur, serta mode Silicon dan bonus reload. Klien Desktop memeriksa ikon menu, sprite berlapis, pergantian indikator setelah daya diputus, dan efek di mulut laras.
 
-### Vise
+### Vise V2
 
-Vise adalah prototipe turret 3×3 khusus Plastanium dengan [base](../src/sprites/blocks/vise-base.png) dan [head satu laras](../src/sprites/blocks/vise.png). Tembakan memakai logika Plastanium dari Items Turret. Oli saja menambah kecepatan, daya saja mengaktifkan pecahan berbentuk kerucut, dan keduanya mengaktifkan pantulan pada unit musuh.
+Vise adalah turret 3×3 khusus Plastanium. Oli saja menambah kecepatan, daya saja mengaktifkan pecahan berbentuk kerucut, dan keduanya mengaktifkan pantulan pada unit musuh.
+
+[Sprite Vise V2](../src/sprites/blocks/vise/) memakai indikator oli dan daya yang tetap pada base. Head berputar dengan urutan gambar dari atas ke bawah yaitu Barrel Cover, Barrel, Accent kiri dan kanan, Head Armor, lalu Head Base. Kedua Accent meredup saat daya putus. Laras bergerak 1 unit saat memakai oli saja dan 1,5 unit dalam tiga mode lainnya. Dua lubang pada Head Base memercikkan oli ketika turret menembak di mode oli saja. Sprite dan ikon lama disimpan lokal di `art/archive/sprites/`.
+
+Uji Desktop Mindustry `160.8` memeriksa ikon menu, indikator dan Accent untuk empat mode suplai, serta recoil dan percikan dari kedua lubang saat turret menghadap utara dan timur. Uji headless memeriksa perilaku proyektil dan konsumsi oli. Dalam 40 perbandingan terhadap Vise lama pada 60 tick per detik, semua hit lama terjaga. Vise V2 juga mengenai Dagger pada jarak 85 unit tanpa suplai dan 79 unit dengan oli saja. Uji integrasi Desktop dengan Sandbox Lab mencakup save dan skematik.
 
 ### Cinder
 
