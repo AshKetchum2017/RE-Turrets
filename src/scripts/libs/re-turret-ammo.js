@@ -571,6 +571,7 @@ function aimOilPlastanium(build, target){
 }
 
 module.exports = {
+    hasPower: hasPower,
     aimOilPlastanium: aimOilPlastanium,
     registerAmmo: registerAmmo,
     registerAllAmmo: registerAllAmmo,

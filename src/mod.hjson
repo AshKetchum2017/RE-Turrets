@@ -3,7 +3,7 @@
     displayName: "RE: Turrets",
     author: "Viel",
     subtitle: "Turrets with custom projectile effects",
-    description: "Prototype turrets with custom ammunition. Inductor fires silicon, Vise fires plastanium, and Cinder fires blast compound. Items Turret tests multiple projectile effects.",
+    description: "Prototype turrets with custom ammunition. Inductor and Inductor Serpulo fire silicon, Vise fires plastanium, and Cinder fires blast compound. Items Turret tests multiple projectile effects.",
     version: "0.1.6",
     minGameVersion: "154"
 }

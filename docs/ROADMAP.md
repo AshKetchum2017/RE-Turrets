@@ -148,6 +148,14 @@ Inductor memakai `ShootBarrel` untuk satu tembakan per siklus. Tembakan berganti
 
 Pada Mindustry `160.8`, uji headless memverifikasi empat tembakan per arah, menghadap utara tanpa daya dan timur dengan daya. Uji efek Silicon pada Inductor mencakup Chain Lightning, overcharge, dan pengisian baterai musuh. Klien Desktop berhasil merender kedua sprite untuk kedua arah.
 
+### Inductor Serpulo V2
+
+Prototipe `re-turrets-inductor-serpulo` memakai footprint 2×2 dan statistik Inductor 3×3 sebagai titik awal. ID `re-turrets-inductor` tetap tersedia untuk save dan map lama. Konsep Inductor Erekir 3×3 menjadi dasar varian berikutnya.
+
+Inductor Serpulo menggambar base dan indikator daya pada posisi tetap. Head, coil, dua laras, dan tiga panel armor ikut berputar. Armor berada di layer teratas. Daya mencerahkan coil dan membuka celah kecil bercahaya di kedua armor samping. Rear Armor mendapat glow tipis pada sisi dalam. Tembakan memundurkan laras yang aktif dan memperkuat glow di sisinya jika berdaya. Tembakan biasa memakai kilatan dan asap bawaan. Listrik pada tembakan berdaya dimulai di mulut laras dan menjalar ke belakang dengan cabang pendek ke sisi luar.
+
+Uji headless Mindustry `160.8` memeriksa urutan laras, recoil per laras, posisi proyektil saat menghadap utara dan timur, serta mode Silicon dan bonus reload. Klien Desktop memeriksa ikon menu, sprite berlapis, pergantian indikator setelah daya diputus, dan efek di mulut laras.
+
 ### Vise
 
 Vise adalah prototipe turret 3×3 khusus Plastanium dengan [base](../src/sprites/blocks/vise-base.png) dan [head satu laras](../src/sprites/blocks/vise.png). Tembakan memakai logika Plastanium dari Items Turret. Oli saja menambah kecepatan, daya saja mengaktifkan pecahan berbentuk kerucut, dan keduanya mengaktifkan pantulan pada unit musuh.

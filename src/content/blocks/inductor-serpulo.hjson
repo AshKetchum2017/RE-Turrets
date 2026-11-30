@@ -1,0 +1,22 @@
+{
+    name: "RE: Inductor Serpulo"
+    description: "Alternates silicon shots between two barrels. Power increases fire rate by 40% and enables chain lightning and effects on enemy power networks."
+    size: 2
+    health: 900
+    range: 88
+    reload: 30
+    rotateSpeed: 6
+    maxAmmo: 2
+    shootX: 0
+    shootY: 0
+    inaccuracy: 0
+    recoils: 2
+    recoil: 1
+    recoilTime: 11
+    shootEffect: none
+    smokeEffect: none
+    requirements: ["copper/70", "lead/55", "silicon/45", "titanium/25"]
+    category: turret
+    buildVisibility: shown
+    alwaysUnlocked: true
+}
