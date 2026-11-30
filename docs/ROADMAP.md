@@ -46,10 +46,25 @@ Ketiga turret diposisikan sebagai pertahanan jarak dekat Serpulo. Uji arena head
 Pemakaian item dihitung sebagai jumlah tembakan yang dilepas dibagi tembakan per item. Sisa amunisi yang masih termuat belum dihitung sebagai pemakaian. Kapasitas tiap blok khusus setara isi satu item. Items Turret memakai satu tembakan per item untuk uji pergantian amunisi. Vise dan Cinder memakai satu unit oli per tembakan di mode yang membutuhkannya.
 
 - **Inductor.** Pada `0.1.6`, Inductor berdaya memberi sekitar 2.351 damage total pada kelompok dan 594 pada satu unit. Salvo Silicon memberi 2.783 pada kedua kondisi dengan sekitar 24,2 Silicon. Inductor memberi sekitar 59 pada tembok biasa dan 772 pada Illuminator berdaya dalam uji overcharge.
-- **Vise.** Dalam formasi menyebar, daya dan oli meningkatkan damage total dari 840 menjadi 1.890. Dalam formasi rapat, pierce Vise memberi sekitar 1.890 dan Fuse Titanium sekitar 7.260. Uji gerak menyamping menghasilkan 504 damage tanpa suplai dan 420 dengan oli saja. Pembidik bawaan memakai kecepatan dasar proyektil, sedangkan bonus oli diterapkan setelah proyektil dibuat. Ulangi dengan lintasan lain sebelum menyetel mode ini.
+- **Vise.** Dalam formasi menyebar, daya dan oli meningkatkan damage total dari 840 menjadi 1.890. Dalam formasi rapat, pierce Vise memberi sekitar 1.890 dan Fuse Titanium sekitar 7.260. Uji awal gerak menyamping menghasilkan 504 damage tanpa suplai dan 420 dengan oli saja. Ini menjadi dasar uji lanjutan bidikan Plastanium.
 - **Cinder.** Oli menaikkan damage terhadap kelompok dari sekitar 1.553 ke 2.315 dengan 20 unit oli. Swarmer Blast Compound memberi sekitar 8.675 pada formasi yang sama dan memakai setara 13,6 Blast Compound. Efek fragmentasi dan api membuat hasil bervariasi antarpercobaan.
 
-Uji ini memverifikasi biaya dan konsumsi amunisi di headless. Pemakaian dalam gelombang bergerak dan pengujian multiplayer tetap masuk tahap balancing.
+Uji ini memverifikasi biaya dan konsumsi amunisi di headless. Hasil gelombang bergerak dicatat pada uji lanjutan.
+
+## Bidikan Plastanium dengan oli
+
+Prediksi posisi target pada Vise dan Items Turret menggunakan kecepatan proyektil setelah bonus 20% ketika hanya oli yang tersedia. Pengukuran headless Mindustry `160.8` membandingkan source sebelum dan sesudah koreksi pada 128 kondisi per versi. Setiap kombinasi turret, suplai, dan lintasan diuji empat kali selama delapan detik, masing-masing dua kali memakai pembidik otomatis dan dua kali memakai kontrol logika `shootp`.
+
+| Lintasan Vise dengan oli saja | Hit sebelum | Hit sesudah |
+| --- | ---: | ---: |
+| Diam | 64/64 | 64/64 |
+| Menyamping, jarak dekat | 58/64 | 58/64 |
+| Menyamping, jarak lebih jauh | 46/62 | 46/62 |
+| Diagonal | 43/61 | 47/62 |
+
+Items Turret meningkat dari 39/61 menjadi 44/62 hit di lintasan diagonal. Pada lintasan menyamping yang lebih jauh, hasilnya turun dari 46/62 menjadi 44/62. Manfaat koreksi bergantung pada lintasan.
+
+Uji loopback `160.8` dengan satu server dan dua klien Desktop memakai Vise dan Cinder dengan oli. Setiap turret menembakkan tiga proyektil dari satu item. Kecepatan Plastanium sebesar 6,24 unit per tick, sisa amunisi dan oli, serta kesehatan akhir tiga unit cocok di ketiga proses. Puncak fragmen Cinder aktif yang teramati adalah 4 di server, 4 di klien pertama, dan 3 di klien kedua.
 
 ## Cakupan build
 
@@ -62,6 +77,55 @@ Uji ini memverifikasi biaya dan konsumsi amunisi di headless. Pemakaian dalam ge
 - Ulangi skenario dengan satu server dan dua klien. Sertakan benturan pada unit, benturan pada bangunan, dan habisnya umur proyektil.
 - Catat per tembakan jumlah pecahan yang dibuat, jumlah maksimum pecahan aktif bersamaan, hit per target, serta perubahan kesehatan dan kematian yang terlihat pada tiap proses. Bandingkan hasil selama tembakan dan setelah sinkronisasi.
 - Gunakan hasil server sebagai acuan kerusakan dan kematian. Prioritaskan perbaikan apabila pengukuran menemukan hit atau kematian sementara pada klien yang dikoreksi server. Jika perbedaan terbatas pada tampilan pecahan, catat dampaknya pada keterbacaan pertempuran.
+
+### Hasil loopback Cinder 0.1.6
+
+Satu server dan dua klien Desktop di Mindustry `160.8` menguji benturan pada Copper Wall, kedaluwarsa di samping tembok dan unit terbang, serta benturan langsung pada unit. Skenario tembok dan kedaluwarsa diuji dengan serta tanpa oli. Prosesor logika mengarahkan tiga tembakan server per skenario. Tembakan uji kedaluwarsa melewati target di sisi jalur.
+
+Uji sebelum koreksi menemukan hit fragmen yang berbeda di tiap proses. HP unit di klien sempat turun lebih jauh akibat damage fragmen lokal. Cinder dan Blast Compound di Items Turret kini memakai hasil server untuk damage proyektil utama dan fragmen pada unit. Klien tetap menampilkan benturan dan pecahan.
+
+Dalam dua pengulangan setelah koreksi, kedua klien mencatat nol event damage proyektil lokal pada unit uji. Kesehatan akhir tembok dan unit, kematian unit yang terkena efek kedaluwarsa berminyak, serta sisa amunisi dan oli cocok pada ketiga proses. Hasil berikut berasal dari pengulangan pertama. Urutan angkanya server, klien pertama, lalu klien kedua.
+
+| Skenario | Pecahan yang dibuat per ledakan | Puncak pecahan aktif teramati | HP akhir target |
+| --- | --- | --- | --- |
+| Tembok, kering | 11, 9, 9 / 10, 10, 7, 7 / 7, 9, 10 | 11 / 10 / 10 | Tembok 278 |
+| Tembok, oli | 11, 7, 7 / 11, 9, 7, 7 / 10, 8, 11 | 11 / 11 / 11 | Tembok 230,28 |
+| Kedaluwarsa, kering | 9, 11, 8 / 7, 10, 11 / 8, 9, 11 | 7 / 9 / 9 | Tembok 308,30 dan 307,12. Flare 5,76 |
+| Kedaluwarsa, oli | 11, 7, 7 / 8, 9, 7 / 7, 9, 11 | 7 / 8 / 10 | Tembok 259,29 dan 273,99. Flare mati |
+| Unit, oli | 10, 8, 8 / 7, 7, 11, 9 / 8, 9, 8 | 3 / 3 / 3 | Fortress 280,88 |
+
+Pada kedaluwarsa berminyak, hit fragmen pada dua tembok tercatat 6 dan 2 di server, 3 dan 2 di klien pertama, serta 4 dan 2 di klien kedua. Pada benturan langsung ke tembok, server mencatat tiga hit proyektil utama dan klien pertama sempat menampilkan empat hit lokal. Perbedaan ini masih terlihat di simulasi klien. Pasca-sinkronisasi, tembok dan unit mengikuti hasil server.
+
+## Uji gelombang bergerak
+
+Uji headless Mindustry `160.8` memasang dua turret sejenis berjarak 10 tile pada tiap jalur. Setiap kondisi memakai dua gelombang berisi 20 unit dengan HP dan armor bawaan. Formasi kolom berisi 16 Dagger dan 4 Flare per gelombang. Formasi menyebar berisi 11 Dagger, 4 Mace, dan 5 Flare. Unit mengikuti lintasan yang ditetapkan untuk uji dan turret memilih target otomatis. Unit dihitung lolos saat melewati garis 72 unit dunia di belakang turret dalam keadaan hidup.
+
+| Turret | Suplai | Unit dihentikan, kolom | Unit dihentikan, menyebar |
+| --- | --- | ---: | ---: |
+| Inductor | Tanpa daya | 2/40 | 2/40 |
+| Inductor | Daya | 9/40 | 8/40 |
+| Vise | Tanpa suplai | 10/40 | 5/40 |
+| Vise | Oli | 12/40 | 5/40 |
+| Vise | Daya | 8/40 | 8/40 |
+| Vise | Daya dan oli | 10/40 | 5/40 |
+| Cinder | Tanpa oli | 6/40 | 4/40 |
+| Cinder | Oli | 9/40 | 7/40 |
+
+Oli Vise meningkatkan hasil pada kolom, sementara daya saja paling efektif bagi Vise dalam formasi menyebar. Pada formasi menyebar, Vise dengan daya dan oli menyisakan total 5.674 HP pada unit yang lolos. Vise tanpa suplai menyisakan 6.144 HP. Daya meningkatkan hasil Inductor pada kedua formasi. Oli Cinder meningkatkan hasil pada kedua formasi dengan konsumsi 36 unit oli pada kolom dan 40 pada formasi menyebar.
+
+### Waktu tick saat banyak turret menembak
+
+Uji headless Mindustry `160.8` pada Ryzen 7 5700G mengukur satu pembaruan simulasi lengkap. Pada uji awal, 48 turret campuran mencapai p95 11,76 ms dan satu tick melebihi anggaran 16,67 ms dalam 420 sampel. Pada 96 turret, 28 dari 420 tick melewati anggaran pada setiap pengulangan. Lonjakan bertepatan dengan pulsa api tanah yang terjadi setiap 15 tick.
+
+Pengukuran terpisah menunjukkan bahwa pulsa lama mencari unit di setiap tile yang terbakar. Sekarang setiap unit darat diperiksa sekali per pulsa berdasarkan tile tempatnya berada. Damage ke bangunan dan kedaluwarsa api tetap diproses per tile.
+
+| Beban aktif | Puncak tile terbakar | p95 tick sebelum → sesudah | Tick di atas 16,67 ms sebelum → sesudah |
+| --- | ---: | ---: | ---: |
+| 96 campuran, 144 target | 4.819 | 24,61 → 6,86 ms | 20/300 → 0/300 |
+| 96 Cinder dengan oli, 144 target | 4.734 | 24,46 → 6,68 ms | 20/300 → 0/300 |
+| 8 Cinder dengan oli, 12 target dan 400 unit jauh | 452 | 3,04 → 1,67 ms | 0/300 → 0/300 |
+
+Jumlah tembakan dan puncak proyektil aktif cocok pada setiap pasangan pengukuran. Pada 96 Cinder, median waktu pulsa api turun dari 23,27 ke 5,17 ms. Jejak HP delapan unit dan dua bangunan cocok di seluruh 285 tick uji regresi, termasuk api dari beberapa tim, perpindahan antar-tile, unit terbang, dan bonus bakar 50%. Ulang uji 32 jalur gelombang menghasilkan jumlah tembakan, unit yang lolos, dan HP akhir yang sama. Pengukuran ini mencakup simulasi headless. Rendering klien dan lalu lintas jaringan berada di luar pengukuran.
 
 ## Langkah awal
 

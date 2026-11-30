@@ -125,27 +125,34 @@ function applyDamage(now){
         }
     }
 
-    Object.keys(burning).forEach(pos => {
-        const fire = burning[pos];
-        const tile = fire.tile;
-        Object.keys(fire.sources).forEach(teamId => {
-            const source = fire.sources[teamId];
-            const start = Math.max(source.start, lastPulse);
-            const end = Math.min(source.expires, now);
-            if (end > start) {
-                const amount = source.dps * (end - start) / 60;
-                const build = tile.build;
-                if (build != null && build.isValid() && !build.team.equals(source.team)) record(build, amount, start, end);
+    function recordGround(target, fire){
+        for (let teamId in fire.sources){
+            let source = fire.sources[teamId];
+            if (target.team.equals(source.team)) continue;
+            let start = Math.max(source.start, lastPulse);
+            let end = Math.min(source.expires, now);
+            if (end > start) record(target, source.dps * (end - start) / 60, start, end);
+        }
+    }
 
-                Units.nearbyEnemies(source.team, tile.worldx() - Vars.tilesize / 2, tile.worldy() - Vars.tilesize / 2,
-                    Vars.tilesize, Vars.tilesize, cons(unit => {
-                        if (!unit.dead && !unit.isFlying() && tile.equals(Vars.world.tileWorld(unit.x, unit.y))) {
-                            record(unit, amount, start, end);
-                        }
-                    }));
-            }
-            if (source.expires <= now) delete fire.sources[teamId];
-        });
+    const positions = Object.keys(burning);
+    if (positions.length > 0) {
+        // Periksa tile tiap unit sekali per pulsa, memakai daftar tim yang juga mengisi indeks unit.
+        Vars.state.teams.present.each(cons(team => team.units.each(cons(unit => {
+            if (unit.dead || unit.isFlying()) return;
+            const tile = Vars.world.tileWorld(unit.x, unit.y);
+            const fire = tile == null ? null : burning[tile.pos()];
+            if (fire != null) recordGround(unit, fire);
+        }))));
+    }
+
+    positions.forEach(pos => {
+        const fire = burning[pos];
+        const build = fire.tile.build;
+        if (build != null && build.isValid()) recordGround(build, fire);
+        for (let teamId in fire.sources){
+            if (fire.sources[teamId].expires <= now) delete fire.sources[teamId];
+        }
         if (fire.expires <= now) delete burning[pos];
     });
     Object.keys(unitBurns).forEach(id => {

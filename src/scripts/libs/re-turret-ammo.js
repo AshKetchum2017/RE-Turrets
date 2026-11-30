@@ -227,6 +227,8 @@ function createFragment(item, damage, behaviour){
             blastFire.trace(b);
         };
         stats.hitEntity = function(b, entity, health){
+            // Klien tetap menampilkan benturan. Server menentukan damage fragmen dan DoT.
+            if (Vars.net.client()) return;
             this.super$hitEntity(b, entity, health);
             if (b.data != null && entity instanceof Unit && !b.absorbed) blastFire.burnUnit(entity, b.data.dps);
         };
@@ -444,6 +446,7 @@ function makeBullet(blockType, item, config){
 
     const behaviourStates = prepareBehaviours(config, item, damage);
     const supply = config.supply;
+    const serverUnitDamage = Items.blastCompound.equals(item);
 
     return extend(BasicBulletType, {
         speed: speed,
@@ -493,7 +496,7 @@ function makeBullet(blockType, item, config){
         },
 
         hitEntity(b, entity, health){
-            this.super$hitEntity(b, entity, health);
+            if (!serverUnitDamage || !Vars.net.client()) this.super$hitEntity(b, entity, health);
             runBehaviours(behaviourStates, "hitEntity", {
                 bullet: b,
                 entity: entity,
@@ -549,7 +552,26 @@ function siliconReloadMultiplier(build, baseMultiplier){
         ? baseMultiplier * ammoConfigs.silicon.supply.poweredReloadMultiplier : baseMultiplier;
 }
 
+function aimOilPlastanium(build, target){
+    const block = build.block;
+    if (target == null || !block.predictTarget || !Items.plastanium.equals(build.getAmmoContent())) return false;
+
+    const supply = ammoConfigs.plastanium.supply;
+    if (hasPower(build) || !hasShotLiquid(build, supply) || !build.hasAmmo()) return false;
+
+    const delay = block.accurateDelay && !block.moveWhileCharging && target instanceof Hitboxc
+        ? block.shoot.firstShotDelay / Time.delta : 0;
+    const offsetX = delay === 0 ? 0 : target.deltaX() * delay;
+    const offsetY = delay === 0 ? 0 : target.deltaY() * delay;
+    const speed = build.peekAmmo().speed * supply.oilOnlySpeedMultiplier;
+    // Gunakan kecepatan saat tembakan dilepas, tanpa mengonsumsi oli saat membidik.
+    const predicted = Packages.mindustry.entities.Predict.intercept(build, target, offsetX, offsetY, speed);
+    build.targetPos.set(predicted.isZero() ? target : predicted);
+    return true;
+}
+
 module.exports = {
+    aimOilPlastanium: aimOilPlastanium,
     registerAmmo: registerAmmo,
     registerAllAmmo: registerAllAmmo,
     blastRange: blastRange,

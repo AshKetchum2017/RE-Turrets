@@ -21,6 +21,9 @@ ammo.registerAllAmmo(blockType);
 
 blockType.buildType = () => {
     return extend(ItemTurretClass.ItemTurretBuild, blockType, {
+        targetPosition(target) {
+            if (!ammo.aimOilPlastanium(this, target)) this.super$targetPosition(target);
+        },
         ammoReloadMultiplier() {
             return ammo.siliconReloadMultiplier(this, this.super$ammoReloadMultiplier());
         },
