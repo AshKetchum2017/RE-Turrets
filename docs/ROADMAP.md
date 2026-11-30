@@ -192,6 +192,8 @@ Source meningkatkan kontras dan ukuran petir Inductor, jejak proyektil, percikan
 
 Gerak recoil diperbesar dan laras kembali lebih perlahan. Pada 0,75 piksel per unit dunia, ujung laras mundur 2–3 piksel dalam lima kondisi yang direkam, dibanding 0–1 piksel sebelumnya. Kedua Inductor memperlebar gerak armor samping saat berdaya, dan uji fase terendah serta tertinggi memperlihatkan gerakan pada kedua sisi. Glow armor Inductor, aksen berdaya Vise, dan armor Cinder beroli juga lebih terang dalam perbandingan Desktop. Regresi 80 tembakan otomatis lulus kembali.
 
+ZIP resmi `0.1.7` lulus impor di Mindustry `160.8` PC bersama Sandbox Lab, termasuk suplai, Unit Spawner, save, dan skematik. Paket developer memuat 71 file dan paket publik memuat 68 file. Pengujian Android untuk `0.1.7` masih tertunda.
+
 ## Langkah awal
 
 Sempurnakan Silicon, Plastanium, dan Blast Compound secara berurutan di Items Turret. Setiap amunisi diuji perilaku dan performanya sebelum pindah ke amunisi berikutnya. Hasil kedua uji menjadi dasar desain turret khusus.
