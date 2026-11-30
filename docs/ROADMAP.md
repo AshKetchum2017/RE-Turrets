@@ -164,13 +164,13 @@ Vise adalah turret 3×3 khusus Plastanium. Oli saja menambah kecepatan, daya saj
 
 Uji Desktop Mindustry `160.8` memeriksa ikon menu, indikator dan Accent untuk empat mode suplai, serta recoil dan percikan dari kedua lubang saat turret menghadap utara dan timur. Uji headless memeriksa perilaku proyektil dan konsumsi oli. Dalam 40 perbandingan terhadap Vise lama pada 60 tick per detik, semua hit lama terjaga. Vise V2 juga mengenai Dagger pada jarak 85 unit tanpa suplai dan 79 unit dengan oli saja. Uji integrasi Desktop dengan Sandbox Lab mencakup save dan skematik.
 
-### Cinder
+### Cinder V2
 
-Cinder adalah prototipe turret 3×3 khusus Blast Compound dengan [base](../src/sprites/blocks/cinder-base.png) dan [head satu laras](../src/sprites/blocks/cinder.png). Tembakan memakai logika Blast Compound dari Items Turret. Oli menambah jangkauan, menyalakan api di area ledakan dan jalur fragmen, serta membakar unit yang terkena tembakan.
+Cinder adalah turret 3×3 khusus Blast Compound. Oli menambah jangkauan bidik dari 96 menjadi 124,8 unit, menyalakan api di area ledakan dan jalur fragmen, serta membakar unit yang terkena tembakan.
 
-Vise dan Cinder menembak dari tengah mulut laras masing-masing. Saat pertama diaktifkan, keduanya memuat satu tembakan per item. Kapasitas dan biaya terbaru tercatat di bagian balancing ekonomi.
+[Sprite Cinder V2](../src/sprites/blocks/cinder/) menggambar Barrel Cover, Barrel, Front Armor dan Rear Armor kiri dan kanan, lalu Head Base dari atas ke bawah. Indikator oli tetap pada Turret Base. Laras bergerak mundur 1,25 unit saat menembak. Saat tersedia cukup oli untuk satu tembakan, glow jingga bergerak di tepi dan ventilasi Front Armor serta di sudut atas dalam kedua Rear Armor. Animasi memakai satu atlas berisi 12 bingkai berukuran 96×96. Sprite dan draf lama disimpan lokal di `art/archive/sprites/`.
 
-Di Mindustry `160.8`, uji headless memverifikasi empat mode suplai Vise dan dua mode Cinder, termasuk konsumsi oli per tembakan. Uji efek mengonfirmasi pecahan kerucut dan pantulan Vise, serta jangkauan +30%, pecahan, dan damage api Cinder. Api tanah mengenai unit darat, dan unit yang terbakar tetap menerima damage setelah keluar dari area api. Klien Desktop berhasil merender sprite ketiga prototipe.
+Uji Desktop Mindustry `160.8` memeriksa ikon, animasi glow pada kedua arah, indikator saat oli habis, dan recoil. Mulut laras diselaraskan dengan sprite V2 dan durasi proyektil disesuaikan untuk mempertahankan jarak nominal dari pusat blok. Pada uji headless 60 tick per detik, 22 skenario hit langsung dan dua skenario pecah tanpa target cocok dengan Cinder lama. Uji juga memeriksa fragmen, konsumsi oli, api tanah pada unit darat, dan damage bakar setelah unit keluar dari area api. Save lama dan skematik bersama Sandbox Lab berhasil dimuat.
 
 ### Draf penyempurnaan tiga amunisi
 
