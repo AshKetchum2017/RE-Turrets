@@ -10,7 +10,8 @@ Sinkronkan branch distribution dari ZIP publik yang sudah dibuat.
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [switch]$Push,
-    [switch]$SetDefault
+    [switch]$SetDefault,
+    [switch]$PrepareRelease
 )
 
 Set-StrictMode -Version Latest
@@ -31,6 +32,7 @@ function Invoke-DistributionGit {
 }
 
 if ($SetDefault -and !$Push) { throw 'Gunakan -SetDefault bersama -Push.' }
+if ($PrepareRelease -and $Push) { throw 'Gunakan -PrepareRelease untuk menyiapkan commit sebelum push.' }
 
 $repoDir = (Get-Item -LiteralPath $PSScriptRoot).FullName
 $gitCommand = Get-Command git -CommandType Application -ErrorAction Stop | Select-Object -First 1
@@ -41,7 +43,7 @@ $branch = 'distribution'
 $branchRef = "refs/heads/$branch"
 $trackingRef = "refs/remotes/origin/$branch"
 $worktree = Invoke-DistributionGit -Directory $repoDir -Arguments @('for-each-ref', '--format=%(worktreepath)', $branchRef)
-if ($worktree) { throw "Branch $branch sedang di-checkout di [$worktree]." }
+if ($worktree -and !$PrepareRelease) { throw "Branch $branch sedang di-checkout di [$worktree]." }
 
 if ($SetDefault) {
     $pushUrl = Invoke-DistributionGit -Directory $repoDir -Arguments @('remote', 'get-url', '--push', 'origin')
@@ -54,7 +56,7 @@ if ($SetDefault) {
 
 $package = & (Join-Path $repoDir 'Release.ps1') -VerifyPublic
 $fileName = [IO.Path]::GetFileName($package.Path)
-Write-Output "ZIP publik terverifikasi [$fileName] dengan $($package.Hashes.Count) file."
+if (!$PrepareRelease) { Write-Output "ZIP publik terverifikasi [$fileName] dengan $($package.Hashes.Count) file." }
 
 if (!$PSCmdlet.ShouldProcess($branchRef, "Sinkronkan dari $fileName")) {
     if ($WhatIfPreference -and $Push) {
@@ -66,7 +68,7 @@ if (!$PSCmdlet.ShouldProcess($branchRef, "Sinkronkan dari $fileName")) {
 
 $localTip = Invoke-DistributionGit -Directory $repoDir -Arguments @('for-each-ref', '--format=%(objectname)', $branchRef)
 $remoteTip = $null
-if ($Push) {
+if ($Push -or $PrepareRelease) {
     $remoteMatch = Invoke-DistributionGit -Directory $repoDir -Arguments @('ls-remote', '--heads', 'origin', $branchRef)
     if ($remoteMatch) {
         $null = Invoke-DistributionGit -Directory $repoDir -Arguments @('fetch', '--no-tags', 'origin', "${branchRef}:$trackingRef")
@@ -76,8 +78,8 @@ if ($Push) {
     $remoteTip = Invoke-DistributionGit -Directory $repoDir -Arguments @('for-each-ref', '--format=%(objectname)', $trackingRef)
 }
 
-$parentRef = if ($localTip) { $branchRef } elseif ($remoteTip) { $trackingRef } else { $null }
-if ($localTip -and $remoteTip -and $localTip -cne $remoteTip) {
+$parentRef = if ($remoteTip -and ($PrepareRelease -or !$localTip)) { $trackingRef } elseif ($localTip -and !$PrepareRelease) { $branchRef } else { $null }
+if (!$PrepareRelease -and $localTip -and $remoteTip -and $localTip -cne $remoteTip) {
     $count = Invoke-DistributionGit -Directory $repoDir -Arguments @('rev-list', '--left-right', '--count', "$localTip...$remoteTip")
     $ahead, $behind = $count -split '\s+'
     if ([int]$ahead -gt 0 -and [int]$behind -gt 0) {
@@ -138,16 +140,24 @@ try {
         $commit = Invoke-DistributionGit -Directory $stagingRepo -Arguments $commitArgs
     }
 
-    if ($commit -cne $localTip) {
+    if ($PrepareRelease) {
+        # Simpan objek yang diperlukan untuk tag tanpa memindahkan branch distribution lokal.
+        $null = Invoke-DistributionGit -Directory $repoDir -Arguments @('fetch', '--quiet', '--no-tags', $stagingRepo, $commit)
+    } elseif ($commit -cne $localTip) {
         Invoke-DistributionGit -Directory $stagingRepo -Arguments @('push', '--quiet', $repoDir, "${commit}:$branchRef")
     }
-    Write-Output "Branch $branch siap pada $commit."
+    if (!$PrepareRelease) { Write-Output "Branch $branch siap pada $commit." }
 } finally {
     $target = Get-Item -LiteralPath $tempDir
     if ($target.Name -ceq $tempName -and $target.Parent.FullName -ieq $tempParent -and
         !($target.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
         Remove-Item -LiteralPath $target.FullName -Recurse -Force
     }
+}
+
+if ($PrepareRelease) {
+    [pscustomobject]@{ Commit = $commit; RemoteTip = $remoteTip }
+    return
 }
 
 if ($Push -and $PSCmdlet.ShouldProcess("origin/$branch", "Push $branch")) {

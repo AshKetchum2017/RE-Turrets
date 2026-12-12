@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-Membuat ZIP developer dan publik untuk versi di src/mod.hjson. Opsi -Publish mengunggah ZIP publik.
+Membuat ZIP developer dan publik. Opsi -Publish merilis ZIP publik dan mendorong distribution untuk rilis stabil.
 .EXAMPLE
 .\Release.ps1
 .EXAMPLE
@@ -20,10 +20,6 @@ param(
     [Parameter(ParameterSetName = 'Publish')]
     [ValidatePattern('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')]
     [string]$Repository = 'AshKetchum2017/RE-Turrets',
-
-    [Parameter(ParameterSetName = 'Publish')]
-    [ValidatePattern('^[A-Za-z0-9][A-Za-z0-9._/-]*$')]
-    [string]$SourceBranch = 'main',
 
     [Parameter(ParameterSetName = 'Publish')]
     [switch]$Draft
@@ -131,43 +127,56 @@ function Invoke-ReleaseApi {
     Invoke-ReleaseCommand $gh.Source (@('api', '--hostname', 'github.com', "repos/$repository/$Path") + $Options) $Action
 }
 
-function Assert-RemoteSource {
+function Assert-TaggedPackage {
     param([string]$Commit)
 
     $treeJson = Invoke-ReleaseApi "git/trees/${Commit}?recursive=1" -Action "Pembacaan file commit $Commit"
     $tree = ConvertFrom-Json -InputObject ($treeJson -join [Environment]::NewLine)
     if ($tree.truncated) { throw "Daftar file commit $Commit terpotong di GitHub." }
 
+    # Tag lama memakai src/. Tag baru memakai paket publik di root distribution.
+    $legacy = @($tree.tree | Where-Object { $_.path -ceq 'mod.hjson' -and $_.type -eq 'blob' }).Count -eq 0
     $remoteFiles = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
     foreach ($entry in $tree.tree) {
-        if (!$entry.path.StartsWith('src/', [StringComparison]::Ordinal) -or $entry.type -eq 'tree') { continue }
-        if ($entry.path.StartsWith("src/$conceptPrefix", [StringComparison]::OrdinalIgnoreCase)) { continue }
+        if ($entry.type -eq 'tree') { continue }
+        if ($legacy -and (!$entry.path.StartsWith('src/', [StringComparison]::Ordinal) -or
+            $entry.path.StartsWith("src/$conceptPrefix", [StringComparison]::OrdinalIgnoreCase))) { continue }
         if ($entry.type -ne 'blob' -or $entry.mode -notin @('100644', '100755')) {
             throw "Tautan atau submodule ditemukan pada commit $Commit [$($entry.path)]."
         }
         $remoteFiles.Add($entry.path, $entry.sha)
     }
 
-    # Gunakan filter Git untuk membandingkan isi source, termasuk normalisasi CRLF dan LF.
-    $paths = @($sourcePaths.Keys | Sort-Object | ForEach-Object { "src/$_" })
-    $hashes = @(Invoke-ReleaseCommand $git.Source @('-C', $root.FullName, 'hash-object', '--stdin-paths') `
-        'Pemeriksaan hash source dengan Git' -InputLines $paths)
-    if ($hashes.Count -ne $paths.Count) { throw 'Jumlah hash source dari Git tidak sesuai.' }
+    $hashArguments = @('-C', $root.FullName, 'hash-object', '--stdin-paths')
+    if ($legacy) {
+        $paths = @($sourcePaths.Keys | Sort-Object | ForEach-Object { "src/$_" })
+        $inputs = $paths
+    } else {
+        $paths = @($profiles[-1].Hashes.Keys | Sort-Object)
+        $inputs = @($paths | ForEach-Object { $sourcePaths[$_] })
+        $hashArguments += '--no-filters'
+    }
+    $hashes = @(Invoke-ReleaseCommand $git.Source $hashArguments 'Pemeriksaan hash paket pada tag' -InputLines $inputs)
+    if ($hashes.Count -ne $paths.Count) { throw 'Jumlah hash paket dari Git tidak sesuai.' }
 
     for ($index = 0; $index -lt $paths.Count; $index++) {
         $path = $paths[$index]
         if (!$remoteFiles.ContainsKey($path) -or $remoteFiles[$path] -cne $hashes[$index]) {
-            throw "File $path berbeda dari commit $Commit di $repository. Push perubahan src ke cabang utama atau gunakan versi yang sesuai."
+            throw "File $path berbeda dari commit pada tag $tag. Gunakan versi baru untuk isi yang berbeda."
         }
     }
-    if ($remoteFiles.Count -ne $paths.Count) { throw "Daftar file src berbeda dari commit $Commit di $repository." }
+    if ($remoteFiles.Count -ne $paths.Count) { throw "Daftar file paket berbeda dari commit pada tag $tag." }
 }
 
 function Get-GitHubRelease {
-    $items = @(Invoke-ReleaseApi 'releases' -Options @('--paginate', '--jq', '.[]') -Action "Pencarian rilis $tag" |
-        ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.tag_name -ceq $tag })
-    if ($items.Count -gt 1) { throw "Lebih dari satu rilis memakai tag $tag di $repository." }
-    if ($items.Count -eq 1) { return $items[0] }
+    param([int]$Attempts = 1)
+    for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
+        $items = @(Invoke-ReleaseApi 'releases' -Options @('--paginate', '--jq', '.[]') -Action "Pencarian rilis $tag" |
+            ForEach-Object { ConvertFrom-Json -InputObject $_ } | Where-Object { $_.tag_name -ceq $tag })
+        if ($items.Count -gt 1) { throw "Lebih dari satu rilis memakai tag $tag di $repository." }
+        if ($items.Count -eq 1) { return $items[0] }
+        if ($attempt -lt $Attempts) { Start-Sleep -Milliseconds 750 }
+    }
 }
 
 function Assert-GitHubAsset {
@@ -250,6 +259,7 @@ foreach ($releaseProfile in $profiles) {
     }
 }
 
+$updateCatalog = $Publish -and !$Draft -and !$sourceVersion.Contains('-')
 if ($Publish -and !$WhatIfPreference) {
     $gh = Get-Command gh -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     $git = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -258,14 +268,24 @@ if ($Publish -and !$WhatIfPreference) {
     $gitRoot = Invoke-ReleaseCommand $git.Source @('-C', $root.FullName, 'rev-parse', '--show-toplevel') 'Pemeriksaan root Git'
     if ([IO.Path]::GetFullPath($gitRoot) -ine $root.FullName) { throw 'Jalankan publikasi dari checkout Git mod ini.' }
 
+    $gitArgs = @('-C', $root.FullName)
+    $originUrl = Invoke-ReleaseCommand $git.Source ($gitArgs + @('remote', 'get-url', 'origin')) 'Pemeriksaan origin'
+    $pushUrl = Invoke-ReleaseCommand $git.Source ($gitArgs + @('remote', 'get-url', '--push', 'origin')) 'Pemeriksaan tujuan push'
+    $repoPattern = '^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)(?<slug>[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$'
+    foreach ($url in @($originUrl, $pushUrl)) {
+        if ($url -notmatch $repoPattern -or $Matches['slug'] -ine $repository) {
+            throw "Remote origin harus memakai GitHub [$repository] untuk mendorong paket dan tag rilis."
+        }
+    }
+
     $remoteRef = "refs/tags/$tag"
     $matchingRefs = @(Invoke-ReleaseApi "git/matching-refs/tags/$tag" -Options @('--jq', '.[].ref') -Action "Pemeriksaan tag $tag")
     $hasTag = $matchingRefs -ccontains $remoteRef
-    $commitRef = if ($hasTag) { $remoteRef } else { "refs/heads/$SourceBranch" }
-    $commit = Invoke-ReleaseApi "commits/$commitRef" -Options @('--jq', '.sha') -Action 'Pembacaan commit rilis'
-    if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw "SHA commit rilis tidak valid di $repository." }
-    Assert-RemoteSource $commit
-    Write-Host "Commit GitHub $commit"
+    if ($hasTag) {
+        $commit = Invoke-ReleaseApi "commits/$remoteRef" -Options @('--jq', '.sha') -Action 'Pembacaan commit rilis'
+        if ($commit -cnotmatch '^[0-9a-f]{40}$') { throw "SHA commit rilis tidak valid di $repository." }
+        Assert-TaggedPackage $commit
+    }
 }
 
 Write-Host "Mod $modId | Versi $sourceVersion | Tag $tag"
@@ -298,13 +318,28 @@ foreach ($releaseProfile in $profiles) {
     if ($releaseProfile.Path -ceq $zipPath) { $zipHash = $profileHash }
 }
 
-if (!$Publish -or !$PSCmdlet.ShouldProcess("$repository/$tag", "Buat tag jika diperlukan, unggah $([IO.Path]::GetFileName($zipPath)), dan siapkan rilis")) { return }
+if (!$Publish) { return }
+$publishAction = "Siapkan paket distribution, buat tag $tag jika diperlukan, dan unggah $([IO.Path]::GetFileName($zipPath))"
+if ($updateCatalog) { $publishAction += ', terbitkan rilis, dan push distribution' }
+if (!$PSCmdlet.ShouldProcess($repository, $publishAction)) { return }
 $zipFile = Get-Item -LiteralPath $zipPath
 
-if (!$hasTag) {
-    $null = Invoke-ReleaseApi 'git/refs' -Options @('--method', 'POST', '-f', "ref=$remoteRef", '-f', "sha=$commit") `
-        -Action "Pembuatan tag $tag di $repository"
+if (!$hasTag -or $updateCatalog) {
+    $distribution = & (Join-Path $root.FullName 'Sync-Distribution.ps1') -PrepareRelease -Confirm:$false
+    if ($updateCatalog -and $distribution.RemoteTip) {
+        $catalogManifest = Invoke-ReleaseCommand $git.Source ($gitArgs + @('show', "$($distribution.RemoteTip):mod.hjson")) 'Pembacaan manifest katalog'
+        $catalogVersion = Read-ManifestValue ($catalogManifest -join [Environment]::NewLine) 'version'
+        if ([version]($catalogVersion.Split('-')[0]) -gt [version]$sourceVersion) {
+            throw "Katalog sudah memakai versi $catalogVersion. Publikasikan versi yang lebih baru untuk memperbarui distribution."
+        }
+    }
 }
+
+if (!$hasTag) {
+    $commit = $distribution.Commit
+    Invoke-ReleaseCommand $git.Source ($gitArgs + @('push', 'origin', "${commit}:$remoteRef")) "Push tag $tag dari distribution"
+}
+Write-Host "Commit rilis $commit"
 
 $release = Get-GitHubRelease
 if ($null -eq $release) {
@@ -312,7 +347,7 @@ if ($null -eq $release) {
     $command = @('release', 'create', $tag, '--repo', $repository, '--verify-tag', '--draft', '--notes', $notes, '--title', "$artifactBase $tag")
     if ($sourceVersion.Contains('-')) { $command += '--prerelease' }
     $null = Invoke-ReleaseCommand $gh.Source $command "Pembuatan draft rilis $tag"
-    $release = Get-GitHubRelease
+    $release = Get-GitHubRelease -Attempts 6
     if ($null -eq $release) { throw "Draft rilis $tag belum ditemukan. Ulangi perintah untuk memeriksa statusnya." }
 }
 
@@ -332,3 +367,8 @@ if (!$Draft -and $release.draft) {
     if ($null -eq $release -or $release.draft) { throw "Publikasi rilis $tag belum terverifikasi." }
 }
 Write-Host "Aset build terverifikasi di $($release.html_url)"
+
+if ($updateCatalog) {
+    Invoke-ReleaseCommand $git.Source ($gitArgs + @('push', 'origin', "$($distribution.Commit):refs/heads/distribution")) 'Push paket katalog ke distribution'
+    Write-Host "Paket katalog terverifikasi pada $($distribution.Commit)"
+}

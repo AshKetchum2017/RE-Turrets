@@ -113,20 +113,24 @@ Uji loopback `160.8` dengan satu server dan dua klien Desktop memakai Vise dan C
   ```
 
 - Paket developer memuat keempat turret khusus dan Items Turret. File `dist/RE-Turrets-dev-v<versi>.zip` disimpan lokal.
-- Paket publik memuat keempat turret khusus. Opsi `-Publish` memakai `dist/RE-Turrets-v<versi>.zip` sebagai aset GitHub Releases.
+- Paket publik memuat keempat turret khusus. Opsi `-Publish` menyiapkan commit dari ZIP publik, membuat tag baru dari commit itu, dan mengunggah ZIP publik. Setelah aset rilis stabil terverifikasi, skrip mendorong commit paket yang sama ke `distribution`.
 - Tambahkan `-WhatIf` untuk memeriksa nama kedua ZIP dan target publikasi jika `-Publish` ikut dipakai.
 
 ### Impor langsung dari GitHub
 
-Jalankan dari checkout pengembangan di branch `main` setelah ZIP publik dibuat. Skrip memverifikasi ZIP terhadap source, lalu menyalin isinya ke root branch `distribution`. Branch ini hanya berisi isi paket publik, termasuk `mod.hjson`, `scripts/`, `content/`, `sprites/`, dan `bundles/`.
+Jalankan perintah berikut dari root workspace Mindustry untuk merilis dan memperbarui paket Mod Katalog.
 
-Saat menyiapkan impor GitHub pertama kali, jalankan perintah berikut untuk push branch dan menjadikannya default. Tambahkan `-WhatIf` untuk meninjau perubahan lebih dulu.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "RE-Turrets/Release.ps1" -Publish
+```
+
+Perintah rilis mengambil source dari checkout lokal. Gunakan `git switch main` untuk mengembangkan mod, lalu push perubahan `main` secara manual. `distribution` berisi isi ZIP publik di root, termasuk `mod.hjson`, `scripts/`, `content/`, `sprites/`, dan `bundles/`. Draft dan prarilis menyiapkan aset dan tag tersendiri. Katalog mengambil paket rilis stabil.
+
+Saat menyiapkan impor GitHub pertama kali, gunakan perintah berikut untuk menjadikan `distribution` sebagai branch default. Untuk memperbarui branch secara terpisah dari publikasi rilis, gunakan `Sync-Distribution.ps1 -Push`.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "RE-Turrets/Sync-Distribution.ps1" -Push -SetDefault
 ```
-
-Untuk pembaruan berikutnya, jalankan skrip yang sama dengan `-Push`. Pemanggilan tanpa `-Push` hanya memperbarui branch lokal. Setelah branch default beralih ke `distribution`, gunakan `git switch main` untuk mengembangkan mod. `Release.ps1 -Publish` tetap memakai `main` untuk membuat tag baru. Gunakan `-SourceBranch` jika nama branch pengembangan berubah.
 
 ## Uji Blast Compound saat balancing
 
