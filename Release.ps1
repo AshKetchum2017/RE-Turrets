@@ -85,6 +85,8 @@ function Get-ReleaseProfiles {
     $prototypeEntries = @(
         'content/blocks/re-turret.hjson'
         'scripts/blocks/turrets/re-turret.js'
+        'scripts/libs/re-adaptive-target-sync.js'
+        'scripts/libs/re-adaptive-targeting.js'
         'sprites/blocks/re-turret.png'
     )
     $present = @($prototypeEntries | Where-Object { $SourceHashes.ContainsKey($_) })

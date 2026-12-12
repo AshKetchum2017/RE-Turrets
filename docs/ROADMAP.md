@@ -20,6 +20,22 @@ Alur dimulai dari mekanisme proyektil yang diuji di Items Turret. Mekanisme yang
 
 Gunakan target dan kondisi yang sama saat membandingkan performa atau balancing. Jika efek visual final atau perpindahan ke blok baru mengubah beban, ulangi pengukuran yang terdampak. Jika logika tembak ikut berubah, ulangi uji perilakunya.
 
+## Prototipe Adaptive AI
+
+Di source developer, pilih **Default** atau **Adaptive** dari panel konfigurasi `RE: Items Turret`. Turret mulai dalam mode Default. Mengganti mode atau memuat ulang map mereset pengalaman. Mode Adaptive memengaruhi prioritas target otomatis dengan amunisi, damage, dan reload yang sama.
+
+Turret mencatat terobosan ketika unit musuh yang bisa diamati berpindah dari luar ke dalam radius 55% jangkauan dasar turret. Dua terobosan dari tipe yang sama cukup untuk mulai memengaruhi target. Pengalaman kedaluwarsa setelah 600 tick. Memori dibatasi pada 16 tipe dan empat terobosan per tipe. Satu pengamatan dilakukan sekitar tiap 23 tick, dengan jadwal awal yang tersebar menurut posisi turret. Pencarian berhenti setelah mengunjungi 48 unit, termasuk unit yang tersaring, sehingga sebagian musuh di arena padat bisa terlewat.
+
+Uji headless Mindustry `160.8` memakai Copper, satu Dagger dekat turret, dan dua Flare yang masuk ke radius dalam secara bertahap. Target tetap Dagger setelah terobosan pertama, beralih ke Flare setelah terobosan kedua, dan kembali ke Dagger ketika bukti kedaluwarsa. Turret bisa belajar lagi, kembali ke prioritas bawaan saat mode Default dipilih, dan mulai dengan memori kosong saat Adaptive diaktifkan kembali. Source yang difilter dengan profil publik berhasil dimuat tanpa blok Items Turret atau modul Adaptive AI.
+
+Sampel headless awal memakai 32 Items Turret dan 96 unit selama 480 pembaruan setelah pemanasan. Waktu tambahan untuk pengamatan dan evaluasi target tercatat 1,68 ms pada p95 dan 5,44 ms pada pembaruan terlama. Batas 48 kunjungan tercapai. Pengukuran mencakup operasi AI yang diinstrumentasi.
+
+### Validasi Desktop, Android, dan multiplayer
+
+- **Desktop dan Android 15.** Uji otomatis pada klien grafis Mindustry `160.8` menekan tombol Adaptive dan Default melalui panel konfigurasi. Pada kedua platform, target tetap Dagger setelah satu terobosan, berganti ke Flare setelah dua terobosan, lalu kembali ke Dagger saat Default dipilih.
+- **Multiplayer lokal.** Uji awal menemukan bahwa server beralih ke Flare sementara kedua klien tetap mengarah ke Dagger. Server sekarang mengirim perubahan mode dan pilihan target adaptif, dan klien menggunakannya untuk pembidikan. Uji ulang satu server dan dua klien Desktop mencocokkan ID target, rotasi, amunisi, dan HP tiga unit pada lima titik pengamatan, termasuk setelah pasokan amunisi dihentikan dan proyektil selesai. Pada uji terpisah, klien ketiga yang bergabung saat Adaptive aktif langsung menerima mode dan target yang sesuai. Selisih sementara 20 HP saat tembakan berjalan hilang pada sampel berikutnya.
+- **Frame time Desktop.** Uji 32 turret dan 96 unit tanpa tembakan pada 1.920 × 1.009 piksel memakai urutan Default, Adaptive, Default dengan 240 frame terukur per tahap. Median sekitar 16,7 ms pada ketiga tahap. P95 tercatat 17,19 ms, 17,77 ms, dan 17,15 ms. Uji ini mengukur skenario pengamatan yang sama saat mode diganti. Pengukuran frame time Android masih tertunda.
+
 ## Baseline balancing prototipe
 
 Pengukuran headless Mindustry `160.8` mengambil 18 tembakan per kondisi dengan amunisi terisi ulang setiap siklus. Angka damage per tembakan hanya mencakup hit langsung.
