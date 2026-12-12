@@ -2,6 +2,8 @@
 
 Alur dimulai dari mekanisme proyektil yang diuji di Items Turret. Mekanisme yang lulus uji logika, perilaku, dan performa menjadi dasar desain turret baru. Hasil pengujian dapat membawa pekerjaan kembali ke tahap yang terdampak.
 
+Untuk navigasi teknis, lihat [indeks alur kode](code-flows/index.md) dan [referensi algoritma](algorithm-references.md).
+
 ## Baseline
 
 `RE: Items Turret` versi `0.1.1` adalah blok uji mekanisme proyektil dengan kapasitas satu peluru dan 20 jenis amunisi. Efek khusus yang sudah dapat diuji adalah pantulan plastanium, rantai silicon, dan pecahan Blast Compound. Baseline multiplayer lokal memakai Mindustry `160.8`, satu server, dan dua klien Desktop. Amunisi dan kesehatan akhir target cocok pada ketiga proses. Jumlah maksimum pecahan Blast Compound yang terlihat bersamaan berbeda antarproses.
@@ -24,7 +26,7 @@ Gunakan target dan kondisi yang sama saat membandingkan performa atau balancing.
 
 Di source developer, pilih **Default** atau **Adaptive** dari panel konfigurasi `RE: Items Turret`. Turret mulai dalam mode Default. Mengganti mode atau memuat ulang map mereset pengalaman. Mode Adaptive memengaruhi prioritas target otomatis dengan amunisi, damage, dan reload yang sama.
 
-Turret mencatat terobosan ketika unit musuh yang bisa diamati berpindah dari luar ke dalam radius 55% jangkauan dasar turret. Dua terobosan dari tipe yang sama cukup untuk mulai memengaruhi target. Pengalaman kedaluwarsa setelah 600 tick. Memori dibatasi pada 16 tipe dan empat terobosan per tipe. Satu pengamatan dilakukan sekitar tiap 23 tick, dengan jadwal awal yang tersebar menurut posisi turret. Pencarian berhenti setelah mengunjungi 48 unit, termasuk unit yang tersaring, sehingga sebagian musuh di arena padat bisa terlewat.
+Turret mencatat terobosan ketika unit musuh yang bisa diamati berpindah dari luar ke dalam radius 55% jangkauan dasar turret. Kandidat adaptif membutuhkan minimal dua bukti untuk tipenya dan harus mengalahkan skor target bawaan. Pengalaman kedaluwarsa setelah 600 tick. Memori dibatasi pada 16 tipe dan empat terobosan per tipe. Satu pengamatan dilakukan sekitar tiap 23 tick, dengan jadwal awal yang tersebar menurut posisi turret. Pencarian berhenti setelah mengunjungi 48 unit, termasuk unit yang tersaring, sehingga sebagian musuh di arena padat bisa terlewat. [Alur Adaptive AI](code-flows/adaptive-targeting.md)
 
 Uji headless Mindustry `160.8` memakai Copper, satu Dagger dekat turret, dan dua Flare yang masuk ke radius dalam secara bertahap. Target tetap Dagger setelah terobosan pertama, beralih ke Flare setelah terobosan kedua, dan kembali ke Dagger ketika bukti kedaluwarsa. Turret bisa belajar lagi, kembali ke prioritas bawaan saat mode Default dipilih, dan mulai dengan memori kosong saat Adaptive diaktifkan kembali. Source yang difilter dengan profil publik berhasil dimuat tanpa blok Items Turret atau modul Adaptive AI.
 
@@ -35,6 +37,21 @@ Sampel headless awal memakai 32 Items Turret dan 96 unit selama 480 pembaruan se
 - **Desktop dan Android 15.** Uji otomatis pada klien grafis Mindustry `160.8` menekan tombol Adaptive dan Default melalui panel konfigurasi. Pada kedua platform, target tetap Dagger setelah satu terobosan, berganti ke Flare setelah dua terobosan, lalu kembali ke Dagger saat Default dipilih.
 - **Multiplayer lokal.** Uji awal menemukan bahwa server beralih ke Flare sementara kedua klien tetap mengarah ke Dagger. Server sekarang mengirim perubahan mode dan pilihan target adaptif, dan klien menggunakannya untuk pembidikan. Uji ulang satu server dan dua klien Desktop mencocokkan ID target, rotasi, amunisi, dan HP tiga unit pada lima titik pengamatan, termasuk setelah pasokan amunisi dihentikan dan proyektil selesai. Pada uji terpisah, klien ketiga yang bergabung saat Adaptive aktif langsung menerima mode dan target yang sesuai. Selisih sementara 20 HP saat tembakan berjalan hilang pada sampel berikutnya.
 - **Frame time Desktop.** Uji 32 turret dan 96 unit tanpa tembakan pada 1.920 × 1.009 piksel memakai urutan Default, Adaptive, Default dengan 240 frame terukur per tahap. Median sekitar 16,7 ms pada ketiga tahap. P95 tercatat 17,19 ms, 17,77 ms, dan 17,15 ms. Uji ini mengukur skenario pengamatan yang sama saat mode diganti. Pengukuran frame time Android masih tertunda.
+
+### Backlog Adaptive AI
+
+Enam pekerjaan berikut ditunda. Ambang, bobot, dan format penyimpanan dibahas saat masing-masing pekerjaan diambil.
+
+**Bukti pendekatan dan ancaman terhadap pertahanan.** Unit cepat yang sering masuk radius memberi bukti kuat bahwa ia mudah mendekat. Unit lain bisa memberi damage lebih besar sambil tetap di luar radius dekat. Untuk pemilihan target berikutnya, simpan kedua sinyal secara terpisah. Uji unit cepat berdamage rendah melawan penyerang jarak jauh berdamage tinggi dalam jangkauan turret, dengan posisi dan pola serangan yang teramati. Pertimbangkan damage yang bisa diatribusikan, frekuensinya, dan jendela pengamatan agar beberapa insiden kecil dan satu serangan besar bisa dibandingkan.
+
+| Pekerjaan | Batas saat ini dan hal yang perlu diuji |
+| --- | --- |
+| Terobosan berulang dari unit yang sama | Keluar-masuk radius bisa memberi beberapa bukti pada satu unit. Uji deduplikasi per unit selama jendela tertentu agar satu unit yang berputar dan beberapa unit yang benar-benar menembus menghasilkan bukti yang bisa dibedakan. |
+| Bias sampel pada arena padat | Batas 48 kunjungan bergantung pada urutan traversal. Unit yang gugur dari filter memakai jatah yang sama. Pertimbangkan jatah kandidat dan batas total kunjungan terpisah, serta cara memberi giliran sektor pengamatan. Bandingkan cakupan sampel dan biaya per tick. |
+| Jarak saat skor sama | Pemecah seri memakai jarak dari snapshot terakhir. Evaluasi jarak aktual kandidat yang masih valid saat seri, termasuk skenario dua target yang bertukar posisi di antara sampel. |
+| Bobot bukti dan prioritas ancaman | Setiap terobosan bernilai satu. Ukur kontribusi damage dari kejadian yang bisa diamati dan diatribusikan. Kecepatan dapat memberi petunjuk waktu untuk bereaksi, sementara damage memberi petunjuk dampak terhadap pertahanan. |
+| Berbagi pengalaman antarturret | Tiap turret belajar sendiri. Uji berbagi bukti dengan asal dan umur yang jelas di antara turret yang berhak menerimanya. Batasi frekuensi dan periksa apakah bukti yang sama diteruskan berulang kali. |
+| Persistensi mode dan pengalaman | Setelah map dimuat ulang, mode mulai dari Default dan memori dimulai kosong. Bahas penyimpanan mode dan pengalaman sebagai dua keputusan. Jika pengalaman disimpan, uji kompatibilitas save lama, perubahan tipe unit, dan kedaluwarsa bukti setelah load. |
 
 ## Baseline balancing prototipe
 
